@@ -36,4 +36,24 @@ public sealed class BasicLogic
         Console.WriteLine(solution);
         Assert.AreEqual("-C--\n---C\nC---\n--C-\n", solution.ToString());
     }
+    
+    [TestMethod]
+    public void TedsPuzzle()
+    {
+        var p = Puzzle.FromStrings([
+            "GGSSSSPPPP",
+            "RGGSSPPPTT",
+            "RRRRRPTTTT",
+            "RRRRTTTTOT",
+            "RBCCTTTOOO",
+            "BBCCCCOOOO",
+            "BBYCCCCCOO",
+            "BBYCCVVVVO",
+            "YYYYVVVVOO",
+            "YYYVVVVVOO"
+        ]);
+        var solution = BruteForceSolver.SolvePuzzle(p);
+        Console.WriteLine(solution);
+        Assert.AreEqual("", solution.ToString());
+    }
 }
