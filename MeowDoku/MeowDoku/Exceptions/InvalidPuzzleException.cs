@@ -4,6 +4,8 @@ public class InvalidPuzzleException : Exception
 {
     public InvalidPuzzleException(string s)
     {
-        throw new NotImplementedException();
+        Message = s;
     }
+    
+    public string Message { get; set; }
 }

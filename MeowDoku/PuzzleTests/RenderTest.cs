@@ -24,4 +24,24 @@ public class RenderTest
         var solution = BruteForceSolver.SolvePuzzle(p);
         PngRenderer.RenderBoard(solution);
     }
+    
+    [TestMethod]
+    public void Level565()
+    {
+        var p = Puzzle.FromStrings([
+            "PPPNNNNYYYY",
+            "PPNNNNNYVVV",
+            "PBNGGGTTTVV",
+            "PBBBGGGTVVV",
+            "OBBBGTTTVVV",
+            "OOBBBTTTTVV",
+            "OOBSSTTEEEV",
+            "OSSSSTTEEEE",
+            "RRSSSTEEEEE",
+            "RRSSRTEEEEE",
+            "RRRRRREEEEE"
+        ]);
+        var solution = BruteForceSolver.SolvePuzzle(p);
+        PngRenderer.RenderBoard(solution);
+    }
 }

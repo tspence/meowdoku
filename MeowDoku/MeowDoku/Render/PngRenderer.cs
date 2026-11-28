@@ -26,10 +26,16 @@ public class PngRenderer
         
         // Now draw cats and Xs on squares as per the analysis
         using (var font = new SKFont { Size = 64.0f })
-        using (var paint = new SKPaint()
+        using (var paint1 = new SKPaint()
                {
                    IsAntialias = true,
-                   Color = new SKColor(0x42, 0x81, 0xA4),
+                   Color = SKColors.White,
+                   IsStroke = false,
+               })
+        using (var paint2 = new SKPaint()
+               {
+                   IsAntialias = true,
+                   Color = SKColors.Black,
                    IsStroke = false,
                })
             
@@ -38,7 +44,8 @@ public class PngRenderer
         {
             int x = cat.Col * 100;
             int y = cat.Row * 100;
-            surface.Canvas.DrawText("C", x + 50, y + 72, SKTextAlign.Center, font, paint);
+            surface.Canvas.DrawText("C", x + 52, y + 74, SKTextAlign.Center, font, paint2);
+            surface.Canvas.DrawText("C", x + 50, y + 72, SKTextAlign.Center, font, paint1);
         }
 
         // Save it to an image we can look at
