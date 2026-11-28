@@ -1,6 +1,9 @@
 ﻿using MeowDoku.Data;
 using MeowDoku.Logic;
 
+// Parallelize at class level with 2 worker threads
+[assembly: Parallelize(Workers = 2, Scope = ExecutionScope.ClassLevel)]
+
 namespace PuzzleTests;
 
 [TestClass]

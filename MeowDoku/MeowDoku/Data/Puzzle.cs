@@ -1,6 +1,5 @@
 using System.Text;
 using MeowDoku.Exceptions;
-using Microsoft.VisualBasic.CompilerServices;
 
 namespace MeowDoku.Data;
 
@@ -17,10 +16,9 @@ public class Puzzle
     public required int[,] Board { get; set; } 
 
     /// <summary>
-    /// 2D array indicating which squares contain a cat. Since some puzzles come with a cat pre-selected,
-    /// this can be either empty or have one or more cats already filled in.
+    /// List of cat positions within the puzzle. This can be an empty list or some cats can be filled in.
     /// </summary>
-    public required bool[,] Cats { get; set; }
+    public required List<Cat> Cats { get; set; }
     
     /// <summary>
     /// We store colors internally as integers; this table provides a lookup for their names.
@@ -65,7 +63,7 @@ public class Puzzle
         {
             Size = size,
             Board = board,
-            Cats = new bool[size, size],
+            Cats = new(),
             ColorNames = colorNames.ToArray(),
         };
     }
@@ -83,6 +81,11 @@ public class Puzzle
             sb.AppendLine();
         }
         return sb.ToString();
+    }
+
+    public char GetColor(int row, int col)
+    {
+        return ColorNames[Board[row, col]];
     }
 }
 
