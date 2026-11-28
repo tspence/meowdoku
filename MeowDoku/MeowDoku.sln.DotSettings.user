@@ -10,5 +10,8 @@
   &lt;TestAncestor&gt;
     &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.BasicLogic.SimplestPossible&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.BasicLogic.TedsPuzzle&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.BasicLogic.GoldenFishExampleLevel&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.BasicLogic.Level563&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.RenderTest.BasicRender&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>
