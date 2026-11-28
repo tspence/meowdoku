@@ -53,7 +53,6 @@ public sealed class BasicLogic
             "YYYVVVVVOO"
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
-        Console.WriteLine(solution);
-        Assert.AreEqual("", solution.ToString());
+        Assert.AreEqual("----C-----\n--C-------\n-----C----\n---------C\nC---------\n--------C-\n------C---\n-C--------\n---C------\n-------C--\n", solution.ToString());
     }
 }
