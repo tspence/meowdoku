@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeowDoku", "MeowDoku\MeowDoku.csproj", "{39CF5943-53F0-4715-8399-4B2E1EF3CEB5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PuzzleTests", "PuzzleTests\PuzzleTests.csproj", "{FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{39CF5943-53F0-4715-8399-4B2E1EF3CEB5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{39CF5943-53F0-4715-8399-4B2E1EF3CEB5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{39CF5943-53F0-4715-8399-4B2E1EF3CEB5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{39CF5943-53F0-4715-8399-4B2E1EF3CEB5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
