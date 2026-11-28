@@ -38,7 +38,7 @@ public sealed class BasicLogic
     }
     
     [TestMethod]
-    public void TedsPuzzle()
+    public void OnePuzzleExample()
     {
         var p = Puzzle.FromStrings([
             "GGSSSSPPPP",
@@ -54,5 +54,44 @@ public sealed class BasicLogic
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
         Assert.AreEqual("----C-----\n--C-------\n-----C----\n---------C\nC---------\n--------C-\n------C---\n-C--------\n---C------\n-------C--\n", solution.ToString());
+    }
+    
+    [TestMethod]
+    public void GoldenFishExampleLevel()
+    {
+        var p = Puzzle.FromStrings([
+            "TTTTTVVVV",
+            "TTNNTTRVV",
+            "YYNTTTRRE",
+            "YPNGTTBRE",
+            "YPNGGGBRR",
+            "YPNGGGBBB",
+            "YPNGGGBBB",
+            "YPNGGGNBB",
+            "PPNNNNNBB",
+        ]);
+        var solution = BruteForceSolver.SolvePuzzle(p);
+        Console.WriteLine(solution);
+        Assert.AreEqual("-----C---\n--C------\n--------C\n----C----\n-------C-\nC--------\n------C--\n---C-----\n-C-------\n", solution.ToString());
+    }
+        
+    [TestMethod]
+    public void Level563()
+    {
+        var p = Puzzle.FromStrings([
+            "SSSSSSSNNE",
+            "YSSSSSNNNE",
+            "BSSSSNNNNN",
+            "BSVSNNNNNN",
+            "BSVVNGGGNN",
+            "BOOVVVVGGG",
+            "BBOVOOVVGG",
+            "BBOOOOOGGG",
+            "BBTTTOOOOG",
+            "BBPPTTTTOG"
+        ]);
+        var solution = BruteForceSolver.SolvePuzzle(p);
+        Console.WriteLine(solution);
+        Assert.AreEqual("---------C\nC---------\n--------C-\n---C------\n-------C--\n-----C----\n-C--------\n------C---\n----C-----\n--C-------\n", solution.ToString());
     }
 }
