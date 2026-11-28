@@ -7,5 +7,7 @@
   &lt;Solution /&gt;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=e5ca3710_002D5242_002D4808_002Db0b1_002Dd2cfc1ba09b2/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="All tests from Test1.cs" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
-  &lt;ProjectFile&gt;FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567/f:Test1.cs&lt;/ProjectFile&gt;
+  &lt;TestAncestor&gt;
+    &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.BasicLogic.SimplestPossible&lt;/TestId&gt;
+  &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>
