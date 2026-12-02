@@ -10,17 +10,17 @@ public class HumanLogicTests
     public void SimplePuzzle()
     {
         var p = Puzzle.FromStrings([
-            "3134", 
-            "3332",
-            "3334",
-            "3344",
+            "RGRB",
+            "RRRY",
+            "RRRB",
+            "RRBB"
         ]);
         var solution = HumanStrategySolver.ExplainPuzzle(p);
         Assert.HasCount(4, solution.Steps);
-        Assert.AreEqual("The color 1 has only one spot left: [0, 1]", solution.Steps[0].Explanation);
+        Assert.AreEqual("The color G has only one spot left: [0, 1]", solution.Steps[0].Explanation);
         Assert.AreEqual("The row 1 has only one spot left: [1, 3]", solution.Steps[1].Explanation);
-        Assert.AreEqual("The color 4 has only one spot left: [3, 2]", solution.Steps[2].Explanation);
-        Assert.AreEqual("The color 3 has only one spot left: [2, 0]", solution.Steps[3].Explanation);
+        Assert.AreEqual("The color B has only one spot left: [3, 2]", solution.Steps[2].Explanation);
+        Assert.AreEqual("The color R has only one spot left: [2, 0]", solution.Steps[3].Explanation);
     }
     
     [TestMethod]
