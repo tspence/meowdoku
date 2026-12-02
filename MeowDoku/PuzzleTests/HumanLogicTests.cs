@@ -10,10 +10,10 @@ public class HumanLogicTests
     public void SimplePuzzle()
     {
         var p = Puzzle.FromStrings([
-            "1234", 
-            "2234",
-            "2234",
-            "2234",
+            "3134", 
+            "3332",
+            "3334",
+            "3344",
         ]);
         var solution = HumanStrategySolver.ExplainPuzzle(p);
         Assert.AreEqual("----C-----\n--C-------\n-----C----\n---------C\nC---------\n--------C-\n------C---\n-C--------\n---C------\n-------C--\n", solution.ToString());
