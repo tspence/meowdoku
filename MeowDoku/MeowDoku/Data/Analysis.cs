@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Text;
 
 namespace MeowDoku.Data;
@@ -24,37 +23,91 @@ public class Analysis
     /// True or false whether each cell is ruled out
     /// </summary>
     public bool[,] Cells { get; private set; } = new bool[0, 0];
-
+    
     /// <summary>
     /// The list of cats placed within this analysis
     /// </summary>
     public List<Cat> PlacedCats { get; private set; } = new();
 
+    /// <summary>
+    /// List of available positions per color
+    /// </summary>
+    public List<List<Position>>? ColorPositions { get; private set; }
+    public List<List<Position>>? RowPositions { get; private set; }
+    public List<List<Position>>? ColumnPositions { get; private set; }
+
     
     /// <summary>
     /// Build a new analysis
     /// </summary>
-    public static Analysis ScanPuzzle(Puzzle source)
+    public static Analysis ScanPuzzle(Puzzle source, bool checkAvailability)
     {
         var result = new Analysis()
         {
             Source = source,
             Cells = new bool[source.Size, source.Size],
         };
-        result.Success = result.PlaceCats(source.Cats);
+        result.Rescan(checkAvailability);
         return result;
+    }
+
+    private void Rescan(bool checkAvailability)
+    {
+        // Apply Xs to cats
+        Success = PlaceCats(this.PlacedCats);
+        
+        // If they want us to check for colors, let's analyze all remaining places and put them in a color dictionary
+        // This isn't necessary if we're using the super-fast super-simple brute force solver, so let's skip unless
+        // someone asks for it.
+        if (checkAvailability)
+        {
+            RescanAvailablePositions();
+        }
+    }
+
+    public void RescanAvailablePositions()
+    {
+        // Create bookmarks for all colors
+        ColorPositions = new(Source.Size);
+        RowPositions = new(Source.Size);
+        ColumnPositions = new(Source.Size);
+        for (int i = 0; i < Source.Size; i++)
+        {
+            ColorPositions.Add(new List<Position>());
+            RowPositions.Add(new List<Position>());
+            ColumnPositions.Add(new List<Position>());
+        }
+            
+        // For each color, make a list of possible positions remaining
+        for (int row = 0; row < Source.Size; row++)
+        {
+            for (int col = 0; col < Source.Size; col++)
+            {
+                if (!Cells[row, col])
+                {
+                    var pos = new Position() { Row = row, Col = col };
+                    ColorPositions[Source.Board[row, col]].Add(pos);
+                    RowPositions[row].Add(pos);
+                    ColumnPositions[col].Add(pos);
+                }
+            }
+        }
     }
 
     public Analysis Clone()
     {
-        return new Analysis()
+        var clone = new Analysis()
         {
             Source = this.Source, // This reference should be retained rather than cloned
             Success = this.Success,
             Contradiction = this.Contradiction?.Clone() as string,
+            PlacedCats = CloneList(PlacedCats),
             Cells = (bool[,])this.Cells.Clone(),
-            PlacedCats = CloneList(PlacedCats)
         };
+        
+        // Rescan the cats and generate the analysis
+        clone.Rescan(this.ColorPositions != null);
+        return clone;
     }
 
     private List<Cat> CloneList(List<Cat> placedCats)
@@ -96,31 +149,18 @@ public class Analysis
             return false;
         }
 
-        if (Source.Cats.Any(c => c.Row == row && c.Col == col))
-        {
-            // There's already a cat there!
-            return false;
-        }        
-        
-        // Mark the cells for the row and column except for the one with the cat in it
+        // Mark the cells for the row and column
         for (int i = 0; i < Source.Size; i++)
         {
-            if (i != col)
-            {
-                MarkCell(row, i);
-            }
-
-            if (i != row)
-            {
-                MarkCell(i, col);
-            }
-            
-            // Now mark the four corner cells
-            MarkCell(row - 1, col - 1);
-            MarkCell(row + 1, col - 1);
-            MarkCell(row - 1, col + 1);
-            MarkCell(row + 1, col + 1);
+            MarkCell(row, i);
+            MarkCell(i, col);
         }
+
+        // Now mark the four corner cells
+        MarkCell(row - 1, col - 1);
+        MarkCell(row + 1, col - 1);
+        MarkCell(row - 1, col + 1);
+        MarkCell(row + 1, col + 1);
         
         // Finally, mark all cells with the specified color
         var catColor = Source.GetColor(row, col);

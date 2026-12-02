@@ -7,7 +7,7 @@ using MeowDoku.Logic;
 namespace PuzzleTests;
 
 [TestClass]
-public sealed class BasicLogic
+public sealed class BasicLogicTests
 {
     [TestMethod]
     public void SimplestPossible()
@@ -22,7 +22,7 @@ public sealed class BasicLogic
         Assert.AreEqual("1234\n1234\n1234\n1234\n", p.ToString());
         
         // Analyze the puzzle
-        var a = Analysis.ScanPuzzle(p);
+        var a = Analysis.ScanPuzzle(p, false);
         Console.WriteLine(a);
         Assert.IsTrue(a.Success);
         

@@ -4,8 +4,8 @@ public class InvalidPuzzleException : Exception
 {
     public InvalidPuzzleException(string s)
     {
-        Message = s;
+        Contradiction = s;
     }
     
-    public string Message { get; set; }
+    public string Contradiction { get; set; }
 }

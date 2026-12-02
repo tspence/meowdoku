@@ -13,7 +13,7 @@ public class BruteForceSolver
     /// <exception cref="NotImplementedException"></exception>
     public static Solution SolvePuzzle(Puzzle puzzle)
     {
-        var analysis = Analysis.ScanPuzzle(puzzle);
+        var analysis = Analysis.ScanPuzzle(puzzle, false);
         var solution = TryPlaceCatInRow(analysis, 0);
         if (solution != null)
         {

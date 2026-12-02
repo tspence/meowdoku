@@ -1,12 +1,17 @@
 ﻿<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003APoint_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003F_002E_002E_003FLibrary_003FApplication_0020Support_003FJetBrains_003FRider2026_002E3_003Fresharper_002Dhost_003FSourcesCache_003F2d5477ee2c9a13212ad5b8aacd2641a35f4e9f1f061be20e3293244fb7266a4_003FPoint_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=0538eb73_002Dbf69_002D49a5_002Db148_002D1c1f9f996b29/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="SimplePuzzle" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+  &lt;TestAncestor&gt;
+    &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.HumanLogicTests.SimplePuzzle&lt;/TestId&gt;
+  &lt;/TestAncestor&gt;
+&lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=32c960c2_002De2ac_002D43a2_002D9b3b_002D038bc6327506/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="All tests from Test1.cs #2" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
   &lt;ProjectFile&gt;FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567/f:Test1.cs&lt;/ProjectFile&gt;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=58c56b00_002Df81e_002D48fd_002Da74f_002Dc8e84271fcf4/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="Continuous Testing" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
   &lt;Solution /&gt;
 &lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=e5ca3710_002D5242_002D4808_002Db0b1_002Dd2cfc1ba09b2/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="All tests from Test1.cs" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=e5ca3710_002D5242_002D4808_002Db0b1_002Dd2cfc1ba09b2/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="All tests from Test1.cs" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
   &lt;TestAncestor&gt;
     &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.BasicLogic.SimplestPossible&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.BasicLogic.TedsPuzzle&lt;/TestId&gt;
@@ -14,5 +19,6 @@
     &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.BasicLogic.Level563&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.RenderTest.BasicRender&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.RenderTest.Level565&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.HumanLogicTests.OnePuzzleExample&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>
