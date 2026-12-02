@@ -3,6 +3,7 @@
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=0538eb73_002Dbf69_002D49a5_002Db148_002D1c1f9f996b29/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="SimplePuzzle" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
   &lt;TestAncestor&gt;
     &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.HumanLogicTests.SimplePuzzle&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::FDAF17D4-2D1F-42AC-B9C4-0E5D37B8B567::net10.0::PuzzleTests.HumanLogicTests.ComplexPuzzle&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=32c960c2_002De2ac_002D43a2_002D9b3b_002D038bc6327506/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="All tests from Test1.cs #2" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
