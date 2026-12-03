@@ -23,7 +23,7 @@ public class RenderTest
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
         Assert.IsNotNull(solution);
-        PngRenderer.RenderBoard(solution);
+        PngRenderer.RenderBoard(solution, "BasicRender");
     }
     
     [TestMethod]
@@ -44,6 +44,6 @@ public class RenderTest
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
         Assert.IsNotNull(solution);
-        PngRenderer.RenderBoard(solution);
+        PngRenderer.RenderBoard(solution, "Level565");
     }
 }

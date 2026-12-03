@@ -262,4 +262,20 @@ public class Analysis
         }
         return sb.ToString();
     }
+
+    public void MarkStep(LogicalStep step)
+    {
+        if (step.PlaceCat != null)
+        {
+            MarkCat(step.PlaceCat.Row, step.PlaceCat.Col);
+            PlacedCats.Add(step.PlaceCat);
+        }
+        else
+        {
+            foreach (var pos in step.RuledOutPositions)
+            {
+                Cells[pos.Row, pos.Col] = true;
+            }
+        }
+    }
 }

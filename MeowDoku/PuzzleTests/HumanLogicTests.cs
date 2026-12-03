@@ -1,5 +1,6 @@
 using MeowDoku.Data;
 using MeowDoku.Logic;
+using MeowDoku.Render;
 
 namespace PuzzleTests;
 
@@ -40,6 +41,13 @@ public class HumanLogicTests
         ]);
         var solution = HumanStrategySolver.ExplainPuzzle(p);
         Assert.IsNotNull(solution);
+        PngRenderer.RenderBoard(solution.Analysis, "step0");
+        var analysis = solution.Analysis;
+        for (int i = 0; i < solution.Steps.Count; i++)
+        {
+            analysis.MarkStep(solution.Steps[i]);
+            PngRenderer.RenderBoard(solution.Analysis, $"step{i}");
+        }
     }
     
     [TestMethod]

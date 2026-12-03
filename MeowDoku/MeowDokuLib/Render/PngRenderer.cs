@@ -20,7 +20,7 @@ public class PngRenderer
         SKColors.Black,
     ];
 
-    public static void RenderBoard(Solution solution)
+    public static void RenderBoard(Solution solution, string filename)
     {
         using var surface = CreateBoard(solution.Source);
         
@@ -51,11 +51,11 @@ public class PngRenderer
         // Save it to an image we can look at
         using var image = surface.Snapshot();
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-        using var stream = File.OpenWrite("solution.png");
+        using var stream = File.OpenWrite($"{filename}.png");
         data.SaveTo(stream);
     }
     
-    public static void RenderBoard(Analysis analysis)
+    public static void RenderBoard(Analysis analysis, string filename)
     {
         using var surface = CreateBoard(analysis.Source);
         
@@ -72,11 +72,15 @@ public class PngRenderer
         {
             for (int col = 0; col < analysis.Source.Size; col++)
             {
-                if (!analysis.Cells[row, col])
+                int x = col * 100;
+                int y = row * 100;
+                if (analysis.PlacedCats.Any(c => c.Row == row && c.Col == col))
                 {
-                    int x = col * 100;
-                    int y = row * 100;
-                    surface.Canvas.DrawText("X", x + 50, y + 30, SKTextAlign.Center, font, paint);
+                    surface.Canvas.DrawText("C", x + 50, y + 74, SKTextAlign.Center, font, paint);
+                } 
+                else if (analysis.Cells[row, col])
+                {
+                    surface.Canvas.DrawText("X", x + 50, y + 74, SKTextAlign.Center, font, paint);
                 }
             }
         }
@@ -84,7 +88,7 @@ public class PngRenderer
         // Save it to an image we can look at
         using var image = surface.Snapshot();
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-        using var stream = File.OpenWrite("analysis.png");
+        using var stream = File.OpenWrite($"{filename}.png");
         data.SaveTo(stream);
     }
 

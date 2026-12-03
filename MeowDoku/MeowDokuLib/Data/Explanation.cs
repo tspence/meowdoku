@@ -9,7 +9,6 @@ public class Explanation
     public Analysis ApplyStep(Analysis analysis, LogicalStep step)
     {
         Steps.Add(step);
-        Console.WriteLine(step.Explanation);
         var newAnalysis = analysis.Clone();
         if (step.PlaceCat != null)
         {
