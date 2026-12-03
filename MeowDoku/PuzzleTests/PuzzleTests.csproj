@@ -16,7 +16,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\MeowDoku\MeowDoku.csproj" />
+      <ProjectReference Include="..\MeowDokuLib\MeowDokuLib.csproj" />
     </ItemGroup>
 
 </Project>
