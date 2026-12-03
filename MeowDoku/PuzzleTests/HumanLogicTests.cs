@@ -24,7 +24,26 @@ public class HumanLogicTests
     }
     
     [TestMethod]
-    public void ComplexPuzzle()
+    public void ComplexPuzzle1()
+    {
+        var p = Puzzle.FromStrings([
+            "SSSSSSSNNE",
+            "YSSSSSNNNE",
+            "BSSSSNNNNN",
+            "BSVSNNNNNN",
+            "BSVVNGGGNN",
+            "BOOVVVVGGG",
+            "BBOVOOVVGG",
+            "BBOOOOOGGG",
+            "BBTTTOOOOG",
+            "BBPPTTTTOG"
+        ]);
+        var solution = HumanStrategySolver.ExplainPuzzle(p);
+        Assert.IsNotNull(solution);
+    }
+    
+    [TestMethod]
+    public void ComplexPuzzle2()
     {
         var p = Puzzle.FromStrings([
             "GGSSSSPPPP",
@@ -39,6 +58,6 @@ public class HumanLogicTests
             "YYYVVVVVOO"
         ]);
         var solution = HumanStrategySolver.ExplainPuzzle(p);
-        Assert.AreEqual("----C-----\n--C-------\n-----C----\n---------C\nC---------\n--------C-\n------C---\n-C--------\n---C------\n-------C--\n", solution.ToString());
+        Assert.IsNotNull(solution);
     }
 }

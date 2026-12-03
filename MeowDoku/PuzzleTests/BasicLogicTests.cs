@@ -33,6 +33,7 @@ public sealed class BasicLogicTests
         
         // Alright, let's try solving this puzzle
         var solution = BruteForceSolver.SolvePuzzle(p);
+        Assert.IsNotNull(solution);
         Console.WriteLine(solution);
         Assert.AreEqual("-C--\n---C\nC---\n--C-\n", solution.ToString());
     }
@@ -53,6 +54,7 @@ public sealed class BasicLogicTests
             "YYYVVVVVOO"
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
+        Assert.IsNotNull(solution);
         Assert.AreEqual("----C-----\n--C-------\n-----C----\n---------C\nC---------\n--------C-\n------C---\n-C--------\n---C------\n-------C--\n", solution.ToString());
     }
     
@@ -71,6 +73,7 @@ public sealed class BasicLogicTests
             "PPNNNNNBB",
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
+        Assert.IsNotNull(solution);
         Console.WriteLine(solution);
         Assert.AreEqual("-----C---\n--C------\n--------C\n----C----\n-------C-\nC--------\n------C--\n---C-----\n-C-------\n", solution.ToString());
     }
@@ -91,6 +94,7 @@ public sealed class BasicLogicTests
             "BBPPTTTTOG"
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
+        Assert.IsNotNull(solution);
         Console.WriteLine(solution);
         Assert.AreEqual("---------C\nC---------\n--------C-\n---C------\n-------C--\n-----C----\n-C--------\n------C---\n----C-----\n--C-------\n", solution.ToString());
     }

@@ -22,6 +22,7 @@ public class RenderTest
             "TNNNBBBBB",
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
+        Assert.IsNotNull(solution);
         PngRenderer.RenderBoard(solution);
     }
     
@@ -42,6 +43,7 @@ public class RenderTest
             "RRRRRREEEEE"
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
+        Assert.IsNotNull(solution);
         PngRenderer.RenderBoard(solution);
     }
 }

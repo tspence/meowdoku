@@ -34,17 +34,104 @@ public class HumanStrategySolver
                 analysis = explanation.ApplyStep(analysis, step);
                 continue;
             }
+            
+            // 3. Check all available positions - if there was a cat in them, would it block out an entire color?
+            step = CheckForColorBlockingSpots(analysis);
+            if (step != null)
+            {
+                analysis = explanation.ApplyStep(analysis, step);
+                continue;
+            }
 
-            // 3. N rows/cols have only N colors - blank out all colors outside of those N rows.
+            // 4. N rows/cols have only N colors - blank out all colors outside of those N rows.
             //      For example, within four columns there only exist four different colors; therefore, all of those colors in other columns cannot be it.
-            // 4. N colors only have available spots within N rows/cols - all other colors in those rows/cols cannot be it.
-            // 5. Test individual cells for contradictions.
+            // 5. N colors only have available spots within N rows/cols - all other colors in those rows/cols cannot be it.
+            // 6. Test individual cells for contradictions.
+            step = CheckForContradictions(analysis);
+            if (step != null)
+            {
+                analysis = explanation.ApplyStep(analysis, step);
+                continue;
+            }
             
             // Nothing we can do, give up
             break;
         }
 
         return explanation;
+    }
+
+    private static LogicalStep? CheckForContradictions(Analysis analysis)
+    {
+        
+        // Iterate through all available positions
+        for (int row = 0; row < analysis.Source.Size; row++)
+        {
+            for (int col = 0; col < analysis.Source.Size; col++)
+            {
+                // If this cell is available, check if marking it would block out an entire color
+                if (!analysis.Cells[row, col])
+                {
+                    // If we put a cat here, does this puzzle have a solution?
+                    var hypothesis = analysis.Source.CloneWithCats(analysis.PlacedCats, row, col);
+                    if (hypothesis != null)
+                    {
+                        var solution = BruteForceSolver.SolvePuzzle(hypothesis);
+                        if (solution == null)
+                        {
+                            return new LogicalStep()
+                            {
+                                Explanation = $"The cell [{row}, {col}] can't have a cat.",
+                                PlaceCat = null,
+                                RuledOutPositions = [new Position() { Row = row, Col = col }],
+                            };
+                        }
+                    }
+                }
+            }
+        }
+
+        // Didn't find anything
+        return null;
+    }
+
+    private static LogicalStep? CheckForColorBlockingSpots(Analysis analysis)
+    {
+        // Iterate through all available positions
+        for (int row = 0; row < analysis.Source.Size; row++)
+        {
+            for (int col = 0; col < analysis.Source.Size; col++)
+            {
+                // If this cell is available, check if marking it would block out an entire color
+                if (!analysis.Cells[row, col])
+                {
+                    var hypothesis = analysis.Source.CloneWithCats(analysis.PlacedCats, row, col);
+                    if (hypothesis != null)
+                    {
+                        var check = Analysis.ScanPuzzle(hypothesis, true);
+                        
+                        // If the new analysis has any colors with zero spaces, but there were candidates in the old
+                        // one, this cell can't be a cat
+                        for (int i = 0; i < analysis.Source.Size; i++)
+                        {
+                            if (check.ColorPositions![i].Count == 0 && analysis.ColorPositions![i].Count > 0)
+                            {
+                                return new LogicalStep()
+                                {
+                                    Explanation = $"The cell [{row}, {col}] can't have a cat: "
+                                                  + $"it would block all available spaces for color {analysis.Source.GetColor(row, col)}",
+                                    PlaceCat = null,
+                                    RuledOutPositions = [new Position() { Row = row, Col = col }],
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Didn't find anything
+        return null;
     }
 
     private static LogicalStep? CheckForSingleRowOrColumnColors(Analysis analysis)

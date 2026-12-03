@@ -46,7 +46,9 @@ public class Analysis
         {
             Source = source,
             Cells = new bool[source.Size, source.Size],
+            PlacedCats = new List<Cat>(),
         };
+        result.PlacedCats.AddRange(source.Cats);
         result.Rescan(checkAvailability);
         return result;
     }
@@ -54,7 +56,7 @@ public class Analysis
     private void Rescan(bool checkAvailability)
     {
         // Apply Xs to cats
-        Success = PlaceCats(this.PlacedCats);
+        Success = MarkCats(this.PlacedCats);
         
         // If they want us to check for colors, let's analyze all remaining places and put them in a color dictionary
         // This isn't necessary if we're using the super-fast super-simple brute force solver, so let's skip unless
@@ -137,11 +139,37 @@ public class Analysis
 
         return true;
     }
-    
+
     /// <summary>
     /// Place the cat at the specified position and update the crossed out cells
     /// </summary>
     public bool PlaceCat(int row, int col)
+    {
+        // Mark all spots for this cat
+        if (!MarkCat(row, col))
+        {
+            return false;
+        }
+
+        var catColor = Source.GetColor(row, col);
+        PlacedCats.Add(new Cat() { Row = row, Col = col, Color = catColor });
+        return Success;
+    }
+
+    private bool MarkCats(List<Cat> catList)
+    {
+        foreach (var cat in catList)
+        {
+            if (!MarkCat(cat.Row, cat.Col))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool MarkCat(int row, int col)
     {
         if (Cells[row, col])
         {
@@ -165,8 +193,7 @@ public class Analysis
         // Finally, mark all cells with the specified color
         var catColor = Source.GetColor(row, col);
         MarkAllColors(catColor);
-        PlacedCats.Add(new Cat() { Row = row, Col = col, Color = catColor });
-        return Success;
+        return true;
     }
 
     private void MarkAllColors(char catColor)

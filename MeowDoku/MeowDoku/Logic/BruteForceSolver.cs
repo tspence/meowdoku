@@ -11,19 +11,30 @@ public class BruteForceSolver
     /// <param name="puzzle"></param>
     /// <returns></returns>
     /// <exception cref="NotImplementedException"></exception>
-    public static Solution SolvePuzzle(Puzzle puzzle)
+    public static Solution? SolvePuzzle(Puzzle puzzle)
     {
         var analysis = Analysis.ScanPuzzle(puzzle, false);
-        var solution = TryPlaceCatInRow(analysis, 0);
-        if (solution != null)
-        {
-            return solution;
-        }
-        return new Solution() { Source = puzzle, Cats = [] };
+        return TryPlaceCatInRow(analysis, 0);
     }
     
     private static Solution? TryPlaceCatInRow(Analysis analysis, int row)
     {
+        // If there's a cat in this row already, skip it and just go on to the next one
+        if (analysis.PlacedCats.Any(c => c.Row == row))
+        {
+            if (row == analysis.Source.Size - 1)
+            {
+                return new Solution()
+                {
+                    Source = analysis.Source,
+                    Cats = analysis.PlacedCats,
+                };
+            }
+
+            // Okay, check if placing a cat here works. If it does, that's our answer
+            return TryPlaceCatInRow(analysis, row + 1);
+        }
+        
         // Go through all columns in this row and see if we can place a cat there
         for (int col = 0; col < analysis.Source.Size; col++)
         {

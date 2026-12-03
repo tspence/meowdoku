@@ -68,6 +68,28 @@ public class Puzzle
         };
     }
 
+    public Puzzle? CloneWithCats(List<Cat> cats, int row, int col)
+    {
+        var newPuzzle = new Puzzle()
+        {
+            Size = this.Size,
+            Cats = new List<Cat>(),
+            Board = this.Board,
+            ColorNames = this.ColorNames,
+        };
+        newPuzzle.Cats.AddRange(newPuzzle.Cats);
+        newPuzzle.Cats.AddRange(cats);
+        
+        // What does this new cat look like? Is it allowed to exist?
+        var newCat = new Cat() { Row = row, Col = col, Color = GetColor(row, col) };
+        if (newPuzzle.Cats.Any(c => c.Color == newCat.Color))
+        {
+            return null;
+        }
+        newPuzzle.Cats.Add(newCat);
+        return newPuzzle;
+    }
+
     public override string ToString()
     {
         var sb = new StringBuilder();
