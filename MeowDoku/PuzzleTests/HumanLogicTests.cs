@@ -25,7 +25,7 @@ public class HumanLogicTests
     }
     
     [TestMethod]
-    public void ComplexPuzzle1()
+    public async Task ComplexPuzzle1()
     {
         var p = Puzzle.FromStrings([
             "SSSSSSSNNE",
@@ -41,12 +41,12 @@ public class HumanLogicTests
         ]);
         var solution = HumanStrategySolver.ExplainPuzzle(p);
         Assert.IsNotNull(solution);
-        PngRenderer.RenderBoard(solution.Analysis, "step0");
+        await PngRenderer.RenderBoard(solution.Source, solution.Analysis,100, "step0");
         var analysis = solution.Analysis;
         for (int i = 0; i < solution.Steps.Count; i++)
         {
             analysis.MarkStep(solution.Steps[i]);
-            PngRenderer.RenderBoard(solution.Analysis, $"step{i}");
+            await PngRenderer.RenderBoard(solution.Source, solution.Analysis, 100, $"step{i}");
         }
     }
     

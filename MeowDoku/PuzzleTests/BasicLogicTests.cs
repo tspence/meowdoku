@@ -98,4 +98,25 @@ public sealed class BasicLogicTests
         Console.WriteLine(solution);
         Assert.AreEqual("---------C\nC---------\n--------C-\n---C------\n-------C--\n-----C----\n-C--------\n------C---\n----C-----\n--C-------\n", solution.ToString());
     }
+    
+    [TestMethod]
+    public void Level668()
+    {
+        var p = Puzzle.FromStrings([
+            "BOOOOGGGPP",
+            "BOOOOGGGGP",
+            "BBOOOOOOGG",
+            "BOOOOOSRRR",
+            "BBMMOSSSRR",
+            "BBMMOSSFRR",
+            "BBMMYYSFFR",
+            "BBMMYYFFFR",
+            "BBBMMMTFFR",
+            "BBBTTTTFFR"
+        ]);
+        var solution = BruteForceSolver.SolvePuzzle(p);
+        Assert.IsNotNull(solution);
+        Console.WriteLine(solution);
+        Assert.AreEqual("--------C-\n-C--------\n---------C\n-------C--\n-----C----\n--C-------\n----C-----\n------C---\nC---------\n---C------\n", solution.ToString());
+    }
 }

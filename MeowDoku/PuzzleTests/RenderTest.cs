@@ -8,7 +8,7 @@ namespace PuzzleTests;
 public class RenderTest
 {
     [TestMethod]
-    public void BasicRender()
+    public async Task BasicRender()
     {
         var p = Puzzle.FromStrings([
             "YYYYPPVVV",
@@ -23,11 +23,11 @@ public class RenderTest
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
         Assert.IsNotNull(solution);
-        PngRenderer.RenderBoard(solution, "BasicRender");
+        await PngRenderer.RenderBoard(solution.Source, null, 100, "BasicRender");
     }
     
     [TestMethod]
-    public void Level565()
+    public async Task Level565()
     {
         var p = Puzzle.FromStrings([
             "PPPNNNNYYYY",
@@ -44,6 +44,6 @@ public class RenderTest
         ]);
         var solution = BruteForceSolver.SolvePuzzle(p);
         Assert.IsNotNull(solution);
-        PngRenderer.RenderBoard(solution, "Level565");
+        await PngRenderer.RenderBoard(solution.Source, null, 100, "Level565");
     }
 }

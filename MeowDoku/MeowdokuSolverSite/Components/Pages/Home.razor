@@ -1,0 +1,87 @@
+﻿@page "/"
+@using MeowDoku.Data
+
+<PageTitle>Home</PageTitle>
+
+<h1>Hello, world!</h1>
+
+Welcome to your new app.
+
+<div class="tile-grid">
+    @foreach (var pos in Positions)
+    {
+        <div class="tile @("color" + puzzle.Board[pos.Row, pos.Col])" data
+             @onclick="() => { NextColor(pos); }">
+        </div>
+    }
+</div>
+
+<style>
+    .tile-grid {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        grid-template-rows: repeat(10, minmax(0, 1fr));
+        gap: 4px;
+    }
+    .tile {
+        width: 50px;
+        height: 50px;
+        background-color: #f3f3f3;
+        border: 1px solid #ccc;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .tile.selected {
+        background-color: #28a745;
+        color: white;
+        border-color: #1e7e34;
+    }
+    .color1 { background-color: cornflowerblue; }
+    .color2 { background-color: darkgreen; }
+    .color3 { background-color: darkblue; }
+    .color4 { background-color: lightgreen; }
+    .color5 { background-color: hotpink; }
+    .color6 { background-color: mediumpurple; }
+    .color7 { background-color: darkgray; }
+    .color8 { background-color: yellow; }
+    .color9 { background-color: orange; }
+    .color10 { background-color: teal; }
+    .color11 { background-color: violet; }
+    .color12 { background-color: red; }
+</style>
+
+@code {
+    public int Size { get; set; } = 10;
+    
+    public Puzzle puzzle { get; set; } = Puzzle.Basic(10);
+
+    public List<Position> Positions { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        for (int row = 0; row < Size; row++)
+        {
+            for (int col = 0; col < Size; col++)
+            {
+                Positions.Add(new Position() { Row = row, Col = col });
+            }
+        }
+    }
+
+    private void NextColor(Position pos)
+    {
+        var color = puzzle.Board[pos.Row, pos.Col];
+        color++;
+        if (color >= Size)
+        {
+            color = 0;
+        }
+
+        // Next color!
+        puzzle.Board[pos.Row, pos.Col] = color;
+    }
+
+}
+

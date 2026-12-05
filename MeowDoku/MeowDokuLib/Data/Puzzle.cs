@@ -109,5 +109,27 @@ public class Puzzle
     {
         return ColorNames[Board[row, col]];
     }
+
+    public static Puzzle Basic(int size)
+    {
+        var colorNames = new List<char>();
+        var board = new int[size, size];
+        for (int row = 0; row < size; row++)
+        {
+            colorNames.Add((char)('A' + row));
+            for (int col = 0; col < size; col++)
+            {
+                board[row, col] = row;
+            }
+        }
+
+        return new Puzzle()
+        {
+            Size = size,
+            Board = board,
+            Cats = new(),
+            ColorNames = colorNames.ToArray(),
+        };
+    }
 }
 

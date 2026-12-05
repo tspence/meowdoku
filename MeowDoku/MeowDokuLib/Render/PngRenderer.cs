@@ -20,12 +20,20 @@ public class PngRenderer
         SKColors.Black,
     ];
 
-    public static void RenderBoard(Solution solution, string filename)
+    public static async Task RenderBoard(Puzzle puzzle, Analysis? analysis, int dimension, string filename)
     {
-        using var surface = CreateBoard(solution.Source);
+        var bytes = RenderBoard(puzzle, analysis, dimension);
+        await File.WriteAllBytesAsync(filename, bytes);
+    }
+
+    public static byte[] RenderBoard(Puzzle source, Analysis? analysis, int dimension)
+    {
+        var half = dimension / 2;
+        var textBottom = (int)(dimension * 0.74f);
+        using var surface = CreateBoard(source, dimension);
         
         // Now draw cats and Xs on squares as per the analysis
-        using (var font = new SKFont { Size = 64.0f })
+        using (var font = new SKFont { Size = dimension * 0.64f })
         using (var paint1 = new SKPaint()
                {
                    IsAntialias = true,
@@ -39,63 +47,43 @@ public class PngRenderer
                    IsStroke = false,
                })
             
-        // Paint each cat
-        foreach (var cat in solution.Cats)
-        {
-            int x = cat.Col * 100;
-            int y = cat.Row * 100;
-            surface.Canvas.DrawText("C", x + 52, y + 74, SKTextAlign.Center, font, paint2);
-            surface.Canvas.DrawText("C", x + 50, y + 72, SKTextAlign.Center, font, paint1);
-        }
-
-        // Save it to an image we can look at
-        using var image = surface.Snapshot();
-        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-        using var stream = File.OpenWrite($"{filename}.png");
-        data.SaveTo(stream);
-    }
-    
-    public static void RenderBoard(Analysis analysis, string filename)
-    {
-        using var surface = CreateBoard(analysis.Source);
-        
-        // Now draw cats and Xs on squares as per the analysis
-        using (var font = new SKFont { Size = 64.0f })
-        using (var paint = new SKPaint()
-               {
-                   IsAntialias = true,
-                   Color = new SKColor(0x42, 0x81, 0xA4),
-                   IsStroke = false,
-               })
-
-        for (int row = 0; row < analysis.Source.Size; row++)
-        {
-            for (int col = 0; col < analysis.Source.Size; col++)
+        // Paint each cat and X
+            for (int row = 0; row < source.Size; row++)
             {
-                int x = col * 100;
-                int y = row * 100;
-                if (analysis.PlacedCats.Any(c => c.Row == row && c.Col == col))
+                for (int col = 0; col < source.Size; col++)
                 {
-                    surface.Canvas.DrawText("C", x + 50, y + 74, SKTextAlign.Center, font, paint);
-                } 
-                else if (analysis.Cells[row, col])
-                {
-                    surface.Canvas.DrawText("X", x + 50, y + 74, SKTextAlign.Center, font, paint);
+                    int x = col * dimension;
+                    int y = row * dimension;
+                    if (source.Cats.Any(c => c.Row == row && c.Col == col)
+                        || (analysis != null && analysis.PlacedCats.Any(c => c.Row == row && c.Col == col)))
+                    {
+                        surface.Canvas.DrawText("C", x + half + 1, y + textBottom + 1, SKTextAlign.Center, font,
+                            paint2);
+                        surface.Canvas.DrawText("C", x + half, y + textBottom, SKTextAlign.Center, font, paint1);
+                    }
+                    else if (analysis != null && analysis.Cells[row, col])
+                    {
+                        surface.Canvas.DrawText("X", x + half + 1, y + textBottom + 1, SKTextAlign.Center, font,
+                            paint2);
+                        surface.Canvas.DrawText("X", x + half, y + textBottom, SKTextAlign.Center, font, paint1);
+                    }
                 }
             }
-        }
 
         // Save it to an image we can look at
         using var image = surface.Snapshot();
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-        using var stream = File.OpenWrite($"{filename}.png");
-        data.SaveTo(stream);
+        return data.ToArray();
     }
-
-    private static SKSurface CreateBoard(Puzzle source)
+    
+    private static SKSurface CreateBoard(Puzzle source, int dimension)
     {
+        int topEdge = dimension / 10;
+        int bottomEdge = dimension - topEdge;
+        int round = topEdge * 3;
+        
         // Our board will be 100 pixels for each cell
-        var info = new SKImageInfo(100 * source.Size, 100 * source.Size, SKColorType.Rgba8888,
+        var info = new SKImageInfo(dimension * source.Size, dimension * source.Size, SKColorType.Rgba8888,
             SKAlphaType.Premul);
         var surface = SKSurface.Create(info);
         var canvas = surface.Canvas;
@@ -117,10 +105,10 @@ public class PngRenderer
                 };
 
                 // Choose rectangle positions
-                var x = col * 100;
-                var y = row * 100;
-                var rect = new SKRect(x + 10, y + 10, x + 90, y + 90);
-                canvas.DrawRoundRect(rect, 30, 30, fillPaint);
+                var x = col * dimension;
+                var y = row * dimension;
+                var rect = new SKRect(x + topEdge, y + topEdge, x + bottomEdge, y + bottomEdge);
+                canvas.DrawRoundRect(rect, round, round, fillPaint);
             }
         }
 
