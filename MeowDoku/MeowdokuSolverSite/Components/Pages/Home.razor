@@ -1,5 +1,7 @@
 ﻿@page "/"
 @using MeowDoku.Data
+@using MeowDoku.Logic
+@inject IJSRuntime JS
 @rendermode InteractiveServer
 
 <PageTitle>Home</PageTitle>
@@ -20,11 +22,14 @@ Describe the board you see here, then click "Solve" or "Explain".
 </div>
 
 <h2>Board</h2>
+<button @onclick="Explain">Explain</button>
+<button @onclick="Solve">Solve</button>
 <div class="tile-grid">
     @foreach (var pos in Positions)
     {
         <div class="tile @("color" + puzzle.Board[pos.Row, pos.Col])"
              @onclick="() => NextColor(pos)">
+            @(AnyCat(pos) ? "🐈" : "")
         </div>
     }
 </div>
@@ -70,12 +75,27 @@ Describe the board you see here, then click "Solve" or "Explain".
     public Puzzle puzzle { get; set; } 
 
     public List<Position> Positions { get; set; } 
+    
+    public List<Cat> Cats { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         Size = 10;
-        puzzle = Puzzle.Basic(Size);
+        //puzzle = Puzzle.Basic(Size);
+        puzzle = Puzzle.FromStrings([
+            "BOOOOGGGPP",
+            "BOOOOGGGGP",
+            "BBOOOOOOGG",
+            "BOOOOOSRRR",
+            "BBMMOSSSRR",
+            "BBMMOSSFRR",
+            "BBMMYYSFFR",
+            "BBMMYYFFFR",
+            "BBBMMMTFFR",
+            "BBBTTTTFFR"
+        ]);
         Positions = new();
+        Cats = new();
         for (int row = 0; row < Size; row++)
         {
             for (int col = 0; col < Size; col++)
@@ -96,5 +116,26 @@ Describe the board you see here, then click "Solve" or "Explain".
         await Task.CompletedTask;
     }
 
+    private void Explain()
+    {
+    }
+
+    private async Task Solve()
+    {
+        var solution = BruteForceSolver.SolvePuzzle(puzzle);
+        if (solution != null)
+        {
+            Cats = solution.Cats;
+        }
+        else
+        {
+            await JS.InvokeVoidAsync("alert", "No solution for this puzzle");
+        }
+    }
+
+    private bool AnyCat(Position pos)
+    {
+        return Cats.Any(c => c.Row == pos.Row && c.Col == pos.Col);
+    }
 }
 

@@ -117,10 +117,6 @@ public class Puzzle
         for (int row = 0; row < size; row++)
         {
             colorNames.Add((char)('A' + row));
-            for (int col = 0; col < size; col++)
-            {
-                board[row, col] = row;
-            }
         }
 
         return new Puzzle()
