@@ -6,40 +6,68 @@
 
 <PageTitle>Home</PageTitle>
 
-<h1>Meowdoku Solver</h1>
+<div class="container">
+    <div>
+        <h1>Meowdoku Solver</h1>
 
-Describe the board you see here, then click "Solve" or "Explain".
+        Describe the board you see here by choosing a color from the palette and painting that color on the board.
 
-<h2>Palette</h2>
-<div class="tile-grid">
-    @for (int i = 0; i < Size; i++)
-    {
-        var thisColor = i;
-        <div class="tile @("color" + i) @((Color == i) ? "selected" : "")"
-             @onclick="() => SelectColor(thisColor)">
+        <h2>Board</h2>
+        <div class="tile-grid">
+            @foreach (var pos in Positions)
+            {
+                <div class="tile @("color" + puzzle.Board[pos.Row, pos.Col])"
+                     @onclick="() => PaintPosition(pos)">
+                    @(AnyCat(pos) ? "🐈" : "")
+                </div>
+            }
         </div>
-    }
-</div>
-
-<h2>Board</h2>
-<button @onclick="Explain">Explain</button>
-<button @onclick="Solve">Solve</button>
-<div class="tile-grid">
-    @foreach (var pos in Positions)
-    {
-        <div class="tile @("color" + puzzle.Board[pos.Row, pos.Col])"
-             @onclick="() => NextColor(pos)">
-            @(AnyCat(pos) ? "🐈" : "")
+    </div>
+    <div>
+        <h2>Palette</h2>
+        <div class="palette-grid">
+            @for (int i = 0; i < Size; i++)
+            {
+                var thisColor = i;
+                <div class="tile @("color" + i) @((Color == i) ? "selected" : "")"
+                     @onclick="() => SelectPaletteColor(thisColor)">
+                </div>
+            }
         </div>
-    }
+        
+        @if (Solution == null)
+        {
+            <h2>Solution</h2>
+            <p>The current board does not have a solution.</p>
+        }
+        @if (Explanation != null)
+        {
+            <h2>Solution</h2>
+            <ol>
+            @foreach (var step in Explanation.Steps)
+            {
+                <li>@(step.Explanation)</li>
+            }
+            </ol>
+        }
+
+    </div>
 </div>
 
 <style>
+    .container {
+        display: grid;
+        grid-template-columns: 1fr 1fr; /* Two equal-width columns */
+        gap: 20px; /* Space between columns */
+    }
     .tile-grid {
         display: grid;
         grid-template-columns: repeat(@(Size), 1fr);
         gap: 4px;
         width: fit-content;
+    }
+    .palette-grid {
+        display: ruby;
     }
     .tile {
         width: 50px;
@@ -76,7 +104,9 @@ Describe the board you see here, then click "Solve" or "Explain".
 
     public List<Position> Positions { get; set; } 
     
-    public List<Cat> Cats { get; set; }
+    public Solution? Solution { get; set; }
+
+    public Explanation? Explanation { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -95,7 +125,8 @@ Describe the board you see here, then click "Solve" or "Explain".
             "BBBTTTTFFR"
         ]);
         Positions = new();
-        Cats = new();
+        Solution = BruteForceSolver.SolvePuzzle(puzzle);
+        Explanation = HumanStrategySolver.ExplainPuzzle(puzzle);
         for (int row = 0; row < Size; row++)
         {
             for (int col = 0; col < Size; col++)
@@ -105,37 +136,28 @@ Describe the board you see here, then click "Solve" or "Explain".
         }
     }
 
-    private void NextColor(Position pos)
+    private void PaintPosition(Position pos)
     {
         puzzle.Board[pos.Row, pos.Col] = Color;
+        Solution = BruteForceSolver.SolvePuzzle(puzzle);
+        Explanation = HumanStrategySolver.ExplainPuzzle(puzzle);
     }
 
-    private async Task SelectColor(int i)
+    private async Task SelectPaletteColor(int i)
     {
         Color = i;
         await Task.CompletedTask;
     }
 
-    private void Explain()
-    {
-    }
-
-    private async Task Solve()
-    {
-        var solution = BruteForceSolver.SolvePuzzle(puzzle);
-        if (solution != null)
-        {
-            Cats = solution.Cats;
-        }
-        else
-        {
-            await JS.InvokeVoidAsync("alert", "No solution for this puzzle");
-        }
-    }
-
     private bool AnyCat(Position pos)
     {
-        return Cats.Any(c => c.Row == pos.Row && c.Col == pos.Col);
+        if (Solution != null)
+        {
+            return Solution.Cats.Any(c => c.Row == pos.Row && c.Col == pos.Col);
+        }
+
+        // No solution means no cat here
+        return false;
     }
 }
 
