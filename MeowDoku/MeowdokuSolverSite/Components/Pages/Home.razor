@@ -1,17 +1,30 @@
 ﻿@page "/"
 @using MeowDoku.Data
+@rendermode InteractiveServer
 
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Meowdoku Solver</h1>
 
-Welcome to your new app.
+Describe the board you see here, then click "Solve" or "Explain".
 
+<h2>Palette</h2>
+<div class="tile-grid">
+    @for (int i = 0; i < Size; i++)
+    {
+        var thisColor = i;
+        <div class="tile @("color" + i) @((Color == i) ? "selected" : "")"
+             @onclick="() => SelectColor(thisColor)">
+        </div>
+    }
+</div>
+
+<h2>Board</h2>
 <div class="tile-grid">
     @foreach (var pos in Positions)
     {
-        <div class="tile @("color" + puzzle.Board[pos.Row, pos.Col])" data
-             @onclick="() => { NextColor(pos); }">
+        <div class="tile @("color" + puzzle.Board[pos.Row, pos.Col])"
+             @onclick="() => NextColor(pos)">
         </div>
     }
 </div>
@@ -19,9 +32,9 @@ Welcome to your new app.
 <style>
     .tile-grid {
         display: grid;
-        grid-template-columns: repeat(10, minmax(0, 1fr));
-        grid-template-rows: repeat(10, minmax(0, 1fr));
+        grid-template-columns: repeat(@(Size), 1fr);
         gap: 4px;
+        width: fit-content;
     }
     .tile {
         width: 50px;
@@ -34,9 +47,7 @@ Welcome to your new app.
         justify-content: center;
     }
     .tile.selected {
-        background-color: #28a745;
-        color: white;
-        border-color: #1e7e34;
+        border: 5px solid black;
     }
     .color1 { background-color: cornflowerblue; }
     .color2 { background-color: darkgreen; }
@@ -53,14 +64,18 @@ Welcome to your new app.
 </style>
 
 @code {
-    public int Size { get; set; } = 10;
+    public int Color { get; set; }
+    public int Size { get; set; }
     
-    public Puzzle puzzle { get; set; } = Puzzle.Basic(10);
+    public Puzzle puzzle { get; set; } 
 
-    public List<Position> Positions { get; set; } = new();
+    public List<Position> Positions { get; set; } 
 
     protected override async Task OnInitializedAsync()
     {
+        Size = 10;
+        puzzle = Puzzle.Basic(Size);
+        Positions = new();
         for (int row = 0; row < Size; row++)
         {
             for (int col = 0; col < Size; col++)
@@ -72,15 +87,13 @@ Welcome to your new app.
 
     private void NextColor(Position pos)
     {
-        var color = puzzle.Board[pos.Row, pos.Col];
-        color++;
-        if (color >= Size)
-        {
-            color = 0;
-        }
+        puzzle.Board[pos.Row, pos.Col] = Color;
+    }
 
-        // Next color!
-        puzzle.Board[pos.Row, pos.Col] = color;
+    private async Task SelectColor(int i)
+    {
+        Color = i;
+        await Task.CompletedTask;
     }
 
 }
