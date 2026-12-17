@@ -81,7 +81,7 @@ public class HumanStrategySolver
                         {
                             return new LogicalStep()
                             {
-                                Explanation = $"The cell [{row}, {col}] can't have a cat.",
+                                Explanation = $"The cell [{row}, {col}] can't have a cat, because placing a cat here would lead to contradictions.",
                                 PlaceCat = null,
                                 RuledOutPositions = [new Position() { Row = row, Col = col }],
                             };
@@ -102,6 +102,7 @@ public class HumanStrategySolver
         {
             for (int col = 0; col < analysis.Source.Size; col++)
             {
+                var thisCellColor = analysis.Source.Board[row, col];
                 // If this cell is available, check if marking it would block out an entire color
                 if (!analysis.Cells[row, col])
                 {
@@ -114,12 +115,12 @@ public class HumanStrategySolver
                         // one, this cell can't be a cat
                         for (int i = 0; i < analysis.Source.Size; i++)
                         {
-                            if (check.ColorPositions![i].Count == 0 && analysis.ColorPositions![i].Count > 0)
+                            if (i != thisCellColor && check.ColorPositions![i].Count == 0 && analysis.ColorPositions![i].Count > 0)
                             {
                                 return new LogicalStep()
                                 {
                                     Explanation = $"The cell [{row}, {col}] can't have a cat: "
-                                                  + $"it would block all available spaces for color {analysis.Source.GetColor(row, col)}",
+                                                  + $"it would block all available spaces for color {analysis.Source.ColorNames[i]}",
                                     PlaceCat = null,
                                     RuledOutPositions = [new Position() { Row = row, Col = col }],
                                 };
