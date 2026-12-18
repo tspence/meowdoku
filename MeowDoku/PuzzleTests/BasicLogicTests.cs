@@ -22,7 +22,7 @@ public sealed class BasicLogicTests
         Assert.AreEqual("1234\n1234\n1234\n1234\n", p.ToString());
         
         // Analyze the puzzle
-        var a = Analysis.ScanPuzzle(p, false);
+        var a = Analysis.ScanPuzzle(p);
         Console.WriteLine(a);
         Assert.IsTrue(a.Success);
         

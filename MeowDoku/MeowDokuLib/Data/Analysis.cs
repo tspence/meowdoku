@@ -29,18 +29,25 @@ public class Analysis
     /// </summary>
     public List<Cat> PlacedCats { get; private set; } = new();
 
+    private ColorAnalysis? _colorAnalysis = null;
+    
     /// <summary>
-    /// List of available positions per color
+    /// Track color analysis which is slightly more expensive to do
     /// </summary>
-    public List<List<Position>>? ColorPositions { get; private set; }
-    public List<List<Position>>? RowPositions { get; private set; }
-    public List<List<Position>>? ColumnPositions { get; private set; }
+    public ColorAnalysis GetColorAnalysis()
+    {
+        if (_colorAnalysis == null)
+        {
+            _colorAnalysis = new ColorAnalysis(this);
+        }
 
+        return _colorAnalysis;
+    }
     
     /// <summary>
     /// Build a new analysis
     /// </summary>
-    public static Analysis ScanPuzzle(Puzzle source, bool checkAvailability)
+    public static Analysis ScanPuzzle(Puzzle source)
     {
         var result = new Analysis()
         {
@@ -49,67 +56,27 @@ public class Analysis
             PlacedCats = new List<Cat>(),
         };
         result.PlacedCats.AddRange(source.Cats);
-        result.Rescan(checkAvailability);
+        result.Rescan();
         return result;
     }
 
-    private void Rescan(bool checkAvailability)
+    private void Rescan()
     {
         // Apply Xs to cats
         Success = MarkCats(this.PlacedCats);
-        
-        // If they want us to check for colors, let's analyze all remaining places and put them in a color dictionary
-        // This isn't necessary if we're using the super-fast super-simple brute force solver, so let's skip unless
-        // someone asks for it.
-        if (checkAvailability)
-        {
-            RescanAvailablePositions();
-        }
-    }
-
-    public void RescanAvailablePositions()
-    {
-        // Create bookmarks for all colors
-        ColorPositions = new(Source.Size);
-        RowPositions = new(Source.Size);
-        ColumnPositions = new(Source.Size);
-        for (int i = 0; i < Source.Size; i++)
-        {
-            ColorPositions.Add(new List<Position>());
-            RowPositions.Add(new List<Position>());
-            ColumnPositions.Add(new List<Position>());
-        }
-            
-        // For each color, make a list of possible positions remaining
-        for (int row = 0; row < Source.Size; row++)
-        {
-            for (int col = 0; col < Source.Size; col++)
-            {
-                if (!Cells[row, col])
-                {
-                    var pos = new Position() { Row = row, Col = col };
-                    ColorPositions[Source.Board[row, col]].Add(pos);
-                    RowPositions[row].Add(pos);
-                    ColumnPositions[col].Add(pos);
-                }
-            }
-        }
     }
 
     public Analysis Clone()
     {
-        var clone = new Analysis()
+        return new Analysis()
         {
             Source = this.Source, // This reference should be retained rather than cloned
             Success = this.Success,
             Contradiction = this.Contradiction?.Clone() as string,
             PlacedCats = CloneList(PlacedCats),
             Cells = (bool[,])this.Cells.Clone(),
+            _colorAnalysis =  this._colorAnalysis,
         };
-        
-        // Rescan the cats and generate the analysis
-        clone.Rescan(this.ColorPositions != null);
-        return clone;
     }
 
     private List<Cat> CloneList(List<Cat> placedCats)
@@ -151,8 +118,12 @@ public class Analysis
             return false;
         }
 
+        // Add the cat to this location
         var catColor = Source.GetColor(row, col);
         PlacedCats.Add(new Cat() { Row = row, Col = col, Color = catColor });
+        
+        // Reset color analysis - this now needs to be redone!
+        _colorAnalysis = null;
         return Success;
     }
 

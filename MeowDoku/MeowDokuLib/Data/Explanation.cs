@@ -13,7 +13,6 @@ public class Explanation
         if (step.PlaceCat != null)
         {
             newAnalysis.PlaceCat(step.PlaceCat.Row, step.PlaceCat.Col);
-            newAnalysis.RescanAvailablePositions();
         }
         else
         {

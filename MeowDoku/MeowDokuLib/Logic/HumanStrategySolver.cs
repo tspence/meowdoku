@@ -7,7 +7,7 @@ public class HumanStrategySolver
     public static Explanation ExplainPuzzle(Puzzle puzzle)
     {
         // Do a deep analysis and include color breakdowns
-        var analysis = Analysis.ScanPuzzle(puzzle, true);
+        var analysis = Analysis.ScanPuzzle(puzzle);
         LogicalStep? step;
         var explanation = new Explanation()
         {
@@ -45,6 +45,13 @@ public class HumanStrategySolver
 
             // 4. N rows/cols have only N colors - blank out all colors outside of those N rows.
             //      For example, within four columns there only exist four different colors; therefore, all of those colors in other columns cannot be it.
+            step = CheckForLimitedColorRowsOrColumns(analysis);
+            if (step != null)
+            {
+                analysis = explanation.ApplyStep(analysis, step);
+                continue;
+            }
+            
             // 5. N colors only have available spots within N rows/cols - all other colors in those rows/cols cannot be it.
             // 6. Test individual cells for contradictions.
             step = CheckForContradictions(analysis);
@@ -59,6 +66,77 @@ public class HumanStrategySolver
         }
 
         return explanation;
+    }
+
+    private static LogicalStep? CheckForLimitedColorRowsOrColumns(Analysis analysis)
+    {
+        var colorAnalysis = analysis.GetColorAnalysis();
+        
+        // This logic uses a specific quirk of Meowdoku: since colored cells are not distributed randomly, but
+        // are instead clustered together, there tend to be sides of the board that only have a few colors.
+        //
+        // This search identifies a set of 4 or fewer rows OR columns that have ALL of the remaining cells in
+        // the same number of colors. For example, if ALL of the remaining cells for colors Blue, Red, Yellow, Green
+        // are in rows 1, 2, 3, 4, you can exclude all other colors in those rows.
+        //
+        // Our plan is:
+        //     * Identify, for each color, which rows and columns are valid. (Done by the color analysis)
+        //     * For each color, check to see how many rows and columns are remaining valid choices.
+        //     * Check to see if the lists are congruent
+        // 
+        for (int color = 0; color < analysis.Source.Size; color++)
+        {
+            var thisColorRows = colorAnalysis.RowsPerColor[color];
+            if (thisColorRows.Count > 1 && thisColorRows.Count <= 6)
+            {
+                List<int> matches = new();
+                matches.Add(color);
+                for (int otherColor = 0; otherColor < analysis.Source.Size; otherColor++)
+                {
+                    if (color != otherColor)
+                    {
+                        var otherColorRows = colorAnalysis.RowsPerColor[otherColor];
+                        
+                        // Testing count is faster than testing subset, so check that first
+                        if (otherColorRows.Count <= thisColorRows.Count && otherColorRows.IsSubsetOf(thisColorRows))
+                        {
+                            matches.Add(otherColor);
+                        }
+                    }
+                }
+                
+                // Did we identify the correct number of matches?
+                if (matches.Count == thisColorRows.Count)
+                {
+                    // Identify all other positions within those rows that can be excluded
+                    var ruledOutPositions = new List<Position>();
+                    foreach (var row in thisColorRows)
+                    {
+                        for (int i = 0; i < analysis.Source.Size; i++)
+                        {
+                            if (!analysis.Cells[row, i] && !matches.Contains(analysis.Source.Board[row, i]))
+                            {
+                                ruledOutPositions.Add(new Position() { Row = row, Col = i });
+                            }
+                        }                        
+                    }
+
+                    // Only report this as an option if there's one or more cells we can exclude
+                    if (ruledOutPositions.Count > 0)
+                    {
+                        return new LogicalStep()
+                        {
+                            Explanation =
+                                $"The {thisColorRows.Count} rows {string.Join(',', thisColorRows)} have exactly {thisColorRows.Count} colors. Exclude all others.",
+                            PlaceCat = null,
+                            RuledOutPositions = ruledOutPositions,
+                        };
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
     private static LogicalStep? CheckForContradictions(Analysis analysis)
@@ -97,6 +175,8 @@ public class HumanStrategySolver
 
     private static LogicalStep? CheckForColorBlockingSpots(Analysis analysis)
     {
+        var colorAnalysis = analysis.GetColorAnalysis();
+        
         // Iterate through all available positions
         for (int row = 0; row < analysis.Source.Size; row++)
         {
@@ -109,13 +189,13 @@ public class HumanStrategySolver
                     var hypothesis = analysis.Source.CloneWithCats(analysis.PlacedCats, row, col);
                     if (hypothesis != null)
                     {
-                        var check = Analysis.ScanPuzzle(hypothesis, true);
+                        var check = Analysis.ScanPuzzle(hypothesis);
                         
                         // If the new analysis has any colors with zero spaces, but there were candidates in the old
                         // one, this cell can't be a cat
                         for (int i = 0; i < analysis.Source.Size; i++)
                         {
-                            if (i != thisCellColor && check.ColorPositions![i].Count == 0 && analysis.ColorPositions![i].Count > 0)
+                            if (i != thisCellColor && colorAnalysis.ColorPositions![i].Count == 0 && colorAnalysis.ColorPositions![i].Count > 0)
                             {
                                 return new LogicalStep()
                                 {
@@ -137,21 +217,18 @@ public class HumanStrategySolver
 
     private static LogicalStep? CheckForSingleRowOrColumnColors(Analysis analysis)
     {
-        if (analysis.ColorPositions == null || analysis.RowPositions == null || analysis.ColumnPositions == null)
-        {
-            throw new Exception("Must have analyzed color positions to call this method");
-        }
+        var colorAnalysis = analysis.GetColorAnalysis();
 
         // Check each color to see if it's in a single row or column
         for (int i = 0; i < analysis.Source.Size; i++)
         {
-            if (analysis.ColorPositions[i].Count > 0)
+            if (colorAnalysis.ColorPositions[i].Count > 0)
             {
-                var row = analysis.ColorPositions[i][0].Row;
-                var col = analysis.ColorPositions[i][0].Col;
+                var row = colorAnalysis.ColorPositions[i][0].Row;
+                var col = colorAnalysis.ColorPositions[i][0].Col;
 
                 // Is this color in a single row?
-                if (analysis.ColorPositions[i].All(cp => cp.Row == row))
+                if (colorAnalysis.ColorPositions[i].All(cp => cp.Row == row))
                 {
                     List<Position> ruledOutPositions = new();
                     for (int c = 0; c < analysis.Source.Size; c++)
@@ -175,7 +252,7 @@ public class HumanStrategySolver
                 
                 
                 // Is this color in a single column?
-                if (analysis.ColorPositions[i].All(cp => cp.Col == col))
+                if (colorAnalysis.ColorPositions[i].All(cp => cp.Col == col))
                 {
                     List<Position> ruledOutPositions = new();
                     for (int r = 0; r < analysis.Source.Size; r++)
@@ -211,17 +288,14 @@ public class HumanStrategySolver
     /// </summary>
     private static LogicalStep? CheckForRequiredCats(Analysis analysis)
     {
-        if (analysis.ColorPositions == null || analysis.RowPositions == null || analysis.ColumnPositions == null)
-        {
-            throw new Exception("Must have analyzed color positions to call this method");
-        }
+        var colorAnalysis = analysis.GetColorAnalysis();
         
         // Check all rows, columns, and colors for last remaining spots!
         for (int i = 0; i < analysis.Source.Size; i++)
         {
-            if (analysis.ColorPositions[i].Count == 1)
+            if (colorAnalysis.ColorPositions[i].Count == 1)
             {
-                var cell = analysis.ColorPositions[i][0];
+                var cell = colorAnalysis.ColorPositions[i][0];
                 return new LogicalStep()
                 {
                     Explanation =
@@ -231,9 +305,9 @@ public class HumanStrategySolver
                 };
             }
 
-            if (analysis.RowPositions[i].Count == 1)
+            if (colorAnalysis.RowPositions[i].Count == 1)
             {
-                var cell = analysis.RowPositions[i][0];
+                var cell = colorAnalysis.RowPositions[i][0];
                 return new LogicalStep()
                 {
                     Explanation =
@@ -243,9 +317,9 @@ public class HumanStrategySolver
                 };
             }
             
-            if (analysis.ColumnPositions[i].Count == 1)
+            if (colorAnalysis.ColumnPositions[i].Count == 1)
             {
-                var cell = analysis.ColumnPositions[i][0];
+                var cell = colorAnalysis.ColumnPositions[i][0];
                 return new LogicalStep()
                 {
                     Explanation =
