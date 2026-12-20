@@ -31,6 +31,7 @@
                 var thisColor = i;
                 <div class="tile @("color" + i) @((Color == i) ? "selected" : "")"
                      @onclick="() => SelectPaletteColor(thisColor)">
+                    @(i)
                 </div>
             }
         </div>
@@ -43,6 +44,7 @@
         @if (Explanation != null)
         {
             <h2>Solution</h2>
+            <p>Total @(Explanation.Steps.Count) steps.</p>
             <ol>
             @foreach (var step in Explanation.Steps)
             {

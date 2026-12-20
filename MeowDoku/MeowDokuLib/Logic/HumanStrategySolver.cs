@@ -16,10 +16,8 @@ public class HumanStrategySolver
             Steps = new(),
         };
 
-        while (true)
+        while (analysis.PlacedCats.Count < analysis.Source.Size)
         {
-            Console.WriteLine($"Cats placed: {analysis.PlacedCats.Count} Remaining cells: {analysis.AvailableSpaces}");
-            
             // List of logical deductions in order of generalized value:
             // 1. Only one open spot in a row/col/color: must be a cat!
             step = CheckForRequiredCats(analysis);
@@ -64,7 +62,8 @@ public class HumanStrategySolver
             }
             
             // Nothing we can do, give up
-            Console.WriteLine("Didn't find any valid steps! What gives?");
+            step = LogicalStep.GiveUp();
+            explanation.ApplyStep(analysis, step);
             break;
         }
 
@@ -101,7 +100,7 @@ public class HumanStrategySolver
                         var otherColorRows = colorAnalysis.RowsPerColor[otherColor];
                         
                         // Testing count is faster than testing subset, so check that first
-                        if (otherColorRows.Count <= thisColorRows.Count && otherColorRows.IsSubsetOf(thisColorRows))
+                        if (otherColorRows.Count > 0 && otherColorRows.Count <= thisColorRows.Count && otherColorRows.IsSubsetOf(thisColorRows))
                         {
                             matches.Add(otherColor);
                         }
@@ -117,7 +116,8 @@ public class HumanStrategySolver
                     {
                         for (int i = 0; i < analysis.Source.Size; i++)
                         {
-                            if (!analysis.Cells[row, i] && !matches.Contains(analysis.Source.Board[row, i]))
+                            var thisCellColor = analysis.Source.Board[row, i];
+                            if (!analysis.Cells[row, i] && !matches.Contains(thisCellColor))
                             {
                                 ruledOutPositions.Add(new Position() { Row = row, Col = i });
                             }
@@ -207,7 +207,7 @@ public class HumanStrategySolver
                                 return new LogicalStep()
                                 {
                                     Explanation = $"The cell [{row}, {col}] can't have a cat: "
-                                                  + $"it would block all available spaces for color {analysis.Source.ColorNames[i]}",
+                                                  + $"it would block all available spaces for color {i}",
                                     PlaceCat = null,
                                     RuledOutPositions = [new Position() { Row = row, Col = col }],
                                 };
@@ -236,7 +236,7 @@ public class HumanStrategySolver
                 List<Position> ruledOutPositions = new();
                 foreach (var pos in colorAnalysis.ColorPositions[color])
                 {
-                    if (pos.Row != i && !analysis.Cells[i, pos.Col])
+                    if (pos.Row != i && !analysis.Cells[pos.Row, pos.Col])
                     {
                         ruledOutPositions.Add(pos);
                     }
@@ -247,7 +247,7 @@ public class HumanStrategySolver
                     return new LogicalStep()
                     {
                         Explanation =
-                            $"All remaining spots for color {analysis.Source.ColorNames[i]} are in row {i} - exclude other colors.",
+                            $"All remaining spots for row {i} are of color {color} - exclude other colors.",
                         RuledOutPositions = ruledOutPositions,
                     };
                 }
@@ -262,7 +262,7 @@ public class HumanStrategySolver
                 List<Position> ruledOutPositions = new();
                 foreach (var pos in colorAnalysis.ColorPositions[color])
                 {
-                    if (pos.Col != i && !analysis.Cells[pos.Row, i])
+                    if (pos.Col != i && !analysis.Cells[pos.Row, pos.Col])
                     {
                         ruledOutPositions.Add(pos);
                     }
@@ -273,7 +273,7 @@ public class HumanStrategySolver
                     return new LogicalStep()
                     {
                         Explanation =
-                            $"All remaining spots for color {analysis.Source.ColorNames[i]} are in column {i} - exclude other colors.",
+                            $"All remaining spots for column {i} are color {color} - exclude other colors.",
                         RuledOutPositions = ruledOutPositions,
                     };
                 }
@@ -303,7 +303,7 @@ public class HumanStrategySolver
                 return new LogicalStep()
                 {
                     Explanation =
-                        $"The color {analysis.Source.ColorNames[i]} has only one spot left: [{cell.Row}, {cell.Col}]",
+                        $"The color {i} has only one spot left. Place the cat of color {analysis.Source.Board[cell.Row, cell.Col]} at [{cell.Row}, {cell.Col}]",
                     PlaceCat = new Cat() { Row = cell.Row, Col = cell.Col, Color = analysis.Source.ColorNames[i] },
                     RuledOutPositions = new(),
                 };
@@ -315,7 +315,7 @@ public class HumanStrategySolver
                 return new LogicalStep()
                 {
                     Explanation =
-                        $"The row {i} has only one spot left: [{cell.Row}, {cell.Col}]",
+                        $"The row {i} has only one spot left. Place the cat of color {analysis.Source.Board[cell.Row, cell.Col]} at [{cell.Row}, {cell.Col}]",
                     PlaceCat = new Cat() { Row = cell.Row, Col = cell.Col, Color = analysis.Source.GetColor(cell.Row, cell.Col) },
                     RuledOutPositions = new(),
                 };
@@ -327,7 +327,7 @@ public class HumanStrategySolver
                 return new LogicalStep()
                 {
                     Explanation =
-                        $"The column {i} has only one spot left: [{cell.Row}, {cell.Col}]",
+                        $"The column {i} has only one spot left. Place the cat of color {analysis.Source.Board[cell.Row, cell.Col]} at [{cell.Row}, {cell.Col}]",
                     PlaceCat = new Cat() { Row = cell.Row, Col = cell.Col, Color = analysis.Source.GetColor(cell.Row, cell.Col) },
                     RuledOutPositions = new(),
                 };

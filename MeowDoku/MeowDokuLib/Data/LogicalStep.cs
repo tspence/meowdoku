@@ -21,4 +21,18 @@ public class LogicalStep
     /// Record of where we are at this step
     /// </summary>
     public Analysis Analysis { get; set; } = new();
+
+    /// <summary>
+    /// Indicate that the human solver failed
+    /// </summary>
+    /// <returns></returns>
+    public static LogicalStep GiveUp()
+    {
+        return new LogicalStep()
+        {
+            Explanation = "No more steps found.",
+            PlaceCat = null,
+            RuledOutPositions = new(),
+        };
+    }
 }
