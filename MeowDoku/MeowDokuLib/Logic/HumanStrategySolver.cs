@@ -64,6 +64,7 @@ public class HumanStrategySolver
             }
             
             // Nothing we can do, give up
+            Console.WriteLine("Didn't find any valid steps! What gives?");
             break;
         }
 
@@ -145,35 +146,31 @@ public class HumanStrategySolver
     {
         // Pick the color with the fewest available spaces, and check its spaces
         var colorAnalysis = analysis.GetColorAnalysis();
-        var smallestColor = colorAnalysis.ColorPositions[0];
-        for (int i = 1; i < analysis.Source.Size; i++)
-        {
-            if (colorAnalysis.ColorPositions[i].Count < smallestColor.Count)
-            {
-                smallestColor = colorAnalysis.ColorPositions[i];
-            }
-        }
+        var colorsSortedByRemainingPositions = colorAnalysis.ColorPositions.OrderByDescending(cp => cp.Count);
         
         // Iterate through all available positions
-        foreach (var cell in smallestColor)
+        foreach (var colorPositions in colorsSortedByRemainingPositions)
         {
-            // If this cell is available, check if marking it would block out an entire color
-            if (!analysis.Cells[cell.Row, cell.Col])
+            foreach (var cell in colorPositions)
             {
-                // If we put a cat here, does this puzzle have a solution?
-                var hypothesis = analysis.Source.CloneWithCats(analysis.PlacedCats, cell.Row, cell.Col);
-                if (hypothesis != null)
+                // If this cell is available, check if marking it would block out an entire color
+                if (!analysis.Cells[cell.Row, cell.Col])
                 {
-                    var solution = BruteForceSolver.SolvePuzzle(hypothesis);
-                    if (solution == null)
+                    // If we put a cat here, does this puzzle have a solution?
+                    var hypothesis = analysis.Source.CloneWithCats(analysis.PlacedCats, cell.Row, cell.Col);
+                    if (hypothesis != null)
                     {
-                        return new LogicalStep()
+                        var solution = BruteForceSolver.SolvePuzzle(hypothesis);
+                        if (solution == null)
                         {
-                            Explanation =
-                                $"The cell [{cell.Row}, {cell.Col}] can't have a cat, because placing a cat here would lead to contradictions.",
-                            PlaceCat = null,
-                            RuledOutPositions = [new Position() { Row = cell.Row, Col = cell.Col }],
-                        };
+                            return new LogicalStep()
+                            {
+                                Explanation =
+                                    $"The cell [{cell.Row}, {cell.Col}] can't have a cat, because placing a cat here would lead to contradictions.",
+                                PlaceCat = null,
+                                RuledOutPositions = [new Position() { Row = cell.Row, Col = cell.Col }],
+                            };
+                        }
                     }
                 }
             }
