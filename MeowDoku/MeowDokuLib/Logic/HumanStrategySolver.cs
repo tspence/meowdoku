@@ -88,6 +88,7 @@ public class HumanStrategySolver
         // 
         for (int color = 0; color < analysis.Source.Size; color++)
         {
+            // Check rows for paired/tripled/etc colors
             var thisColorRows = colorAnalysis.RowsPerColor[color];
             if (thisColorRows.Count > 1 && thisColorRows.Count <= 6)
             {
@@ -130,7 +131,58 @@ public class HumanStrategySolver
                         return new LogicalStep()
                         {
                             Explanation =
-                                $"The {thisColorRows.Count} rows {string.Join(',', thisColorRows)} have exactly {thisColorRows.Count} colors. Exclude all others.",
+                                $"The {thisColorRows.Count} rows {string.Join(',', thisColorRows)} have exactly {thisColorRows.Count} colors. Exclude all other colors from these rows.",
+                            PlaceCat = null,
+                            RuledOutPositions = ruledOutPositions,
+                        };
+                    }
+                }
+            }
+            
+            // Check columns for paired/tripled/etc colors
+            var thisColorColumns = colorAnalysis.ColumnsPerColor[color];
+            if (thisColorColumns.Count > 1 && thisColorColumns.Count <= 6)
+            {
+                HashSet<int> matches = new();
+                matches.Add(color);
+                for (int otherColor = 0; otherColor < analysis.Source.Size; otherColor++)
+                {
+                    if (color != otherColor)
+                    {
+                        var otherColorColumns = colorAnalysis.ColumnsPerColor[otherColor];
+                        
+                        // Testing count is faster than testing subset, so check that first
+                        if (otherColorColumns.Count > 0 && otherColorColumns.Count <= thisColorRows.Count && otherColorColumns.IsSubsetOf(thisColorRows))
+                        {
+                            matches.Add(otherColor);
+                        }
+                    }
+                }
+                
+                // Did we identify the correct number of matches?
+                if (matches.Count == thisColorColumns.Count)
+                {
+                    // Identify all other positions within those rows that can be excluded
+                    var ruledOutPositions = new List<Position>();
+                    foreach (var col in thisColorColumns)
+                    {
+                        for (int i = 0; i < analysis.Source.Size; i++)
+                        {
+                            var thisCellColor = analysis.Source.Board[i, col];
+                            if (!analysis.Cells[i, col] && !matches.Contains(thisCellColor))
+                            {
+                                ruledOutPositions.Add(new Position() { Row = i, Col = col });
+                            }
+                        }                        
+                    }
+
+                    // Only report this as an option if there's one or more cells we can exclude
+                    if (ruledOutPositions.Count > 0)
+                    {
+                        return new LogicalStep()
+                        {
+                            Explanation =
+                                $"The {thisColorColumns.Count} columns {string.Join(',', thisColorColumns)} have exactly {thisColorColumns.Count} colors. Exclude all other colors from these columns.",
                             PlaceCat = null,
                             RuledOutPositions = ruledOutPositions,
                         };
