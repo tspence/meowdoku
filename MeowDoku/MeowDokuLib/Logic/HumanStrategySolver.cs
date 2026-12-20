@@ -35,15 +35,7 @@ public class HumanStrategySolver
                 continue;
             }
             
-            // 3. Check all available positions - if there was a cat in them, would it block out an entire color?
-            step = CheckForColorBlockingSpots(analysis);
-            if (step != null)
-            {
-                analysis = explanation.ApplyStep(analysis, step);
-                continue;
-            }
-
-            // 4. N rows/cols have only N colors - blank out all colors outside of those N rows.
+            // 3. N rows/cols have only N colors - blank out all colors outside of those N rows.
             //      For example, within four columns there only exist four different colors; therefore, all of those colors in other columns cannot be it.
             step = CheckForLimitedColorRowsOrColumns(analysis);
             if (step != null)
@@ -52,6 +44,14 @@ public class HumanStrategySolver
                 continue;
             }
             
+            // 4. Check all available positions - if there was a cat in them, would it block out an entire color?
+            step = CheckForColorBlockingSpots(analysis);
+            if (step != null)
+            {
+                analysis = explanation.ApplyStep(analysis, step);
+                continue;
+            }
+
             // 5. N colors only have available spots within N rows/cols - all other colors in those rows/cols cannot be it.
             // 6. Test individual cells for contradictions.
             step = CheckForContradictions(analysis);
@@ -249,12 +249,13 @@ public class HumanStrategySolver
                     if (hypothesis != null)
                     {
                         var check = Analysis.ScanPuzzle(hypothesis);
+                        var checkColorAnalysis = check.GetColorAnalysis();
                         
                         // If the new analysis has any colors with zero spaces, but there were candidates in the old
                         // one, this cell can't be a cat
                         for (int i = 0; i < analysis.Source.Size; i++)
                         {
-                            if (i != thisCellColor && colorAnalysis.ColorPositions![i].Count == 0 && colorAnalysis.ColorPositions![i].Count > 0)
+                            if (i != thisCellColor && checkColorAnalysis.ColorPositions[i].Count == 0 && colorAnalysis.ColorPositions[i].Count > 0)
                             {
                                 return new LogicalStep()
                                 {
