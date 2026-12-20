@@ -46,7 +46,10 @@
             <ol>
             @foreach (var step in Explanation.Steps)
             {
-                <li>@(step.Explanation)</li>
+                <li>@(step.Explanation) (@step.Analysis.PlacedCats.Count cats placed, @step.Analysis.AvailableSpaces spaces left)
+                    <br/>
+                    <pre>@(step.Analysis.ToString())</pre>
+                </li>
             }
             </ol>
         }

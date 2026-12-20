@@ -10,6 +10,8 @@ public class ColorAnalysis
     public List<List<Position>> ColumnPositions { get; private set; }
     public Dictionary<int, HashSet<int>> RowsPerColor { get; private set; }
     public Dictionary<int, HashSet<int>> ColumnsPerColor { get; private set; }
+    public Dictionary<int, HashSet<int>> ColorsPerRow { get; private set; }
+    public Dictionary<int, HashSet<int>> ColorsPerCol { get; private set; }
 
     /// <summary>
     /// Construct a more in-depth analysis which takes up a bit of time and memory allocations, so we only do it
@@ -23,6 +25,8 @@ public class ColorAnalysis
         ColumnPositions = new(analysis.Source.Size);
         RowsPerColor = new Dictionary<int, HashSet<int>>();
         ColumnsPerColor = new Dictionary<int, HashSet<int>>();
+        ColorsPerRow = new Dictionary<int, HashSet<int>>();
+        ColorsPerCol = new Dictionary<int, HashSet<int>>();
         for (int i = 0; i < analysis.Source.Size; i++)
         {
             ColorPositions.Add(new List<Position>());
@@ -30,6 +34,8 @@ public class ColorAnalysis
             ColumnPositions.Add(new List<Position>());
             RowsPerColor[i] = new HashSet<int>();
             ColumnsPerColor[i] = new HashSet<int>();
+            ColorsPerRow[i] = new HashSet<int>();
+            ColorsPerCol[i] = new HashSet<int>();
         }
             
         // For each color, make a list of possible positions remaining
@@ -46,6 +52,8 @@ public class ColorAnalysis
                     ColumnPositions[col].Add(pos);
                     RowsPerColor[color].Add(row);
                     ColumnsPerColor[col].Add(col);
+                    ColorsPerCol[col].Add(color);
+                    ColorsPerRow[row].Add(color);
                 }
             }
         }

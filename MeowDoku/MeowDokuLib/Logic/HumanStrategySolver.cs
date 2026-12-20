@@ -18,6 +18,8 @@ public class HumanStrategySolver
 
         while (true)
         {
+            Console.WriteLine($"Cats placed: {analysis.PlacedCats.Count} Remaining cells: {analysis.AvailableSpaces}");
+            
             // List of logical deductions in order of generalized value:
             // 1. Only one open spot in a row/col/color: must be a cat!
             step = CheckForRequiredCats(analysis);
@@ -89,7 +91,7 @@ public class HumanStrategySolver
             var thisColorRows = colorAnalysis.RowsPerColor[color];
             if (thisColorRows.Count > 1 && thisColorRows.Count <= 6)
             {
-                List<int> matches = new();
+                HashSet<int> matches = new();
                 matches.Add(color);
                 for (int otherColor = 0; otherColor < analysis.Source.Size; otherColor++)
                 {
@@ -141,29 +143,37 @@ public class HumanStrategySolver
 
     private static LogicalStep? CheckForContradictions(Analysis analysis)
     {
+        // Pick the color with the fewest available spaces, and check its spaces
+        var colorAnalysis = analysis.GetColorAnalysis();
+        var smallestColor = colorAnalysis.ColorPositions[0];
+        for (int i = 1; i < analysis.Source.Size; i++)
+        {
+            if (colorAnalysis.ColorPositions[i].Count < smallestColor.Count)
+            {
+                smallestColor = colorAnalysis.ColorPositions[i];
+            }
+        }
         
         // Iterate through all available positions
-        for (int row = 0; row < analysis.Source.Size; row++)
+        foreach (var cell in smallestColor)
         {
-            for (int col = 0; col < analysis.Source.Size; col++)
+            // If this cell is available, check if marking it would block out an entire color
+            if (!analysis.Cells[cell.Row, cell.Col])
             {
-                // If this cell is available, check if marking it would block out an entire color
-                if (!analysis.Cells[row, col])
+                // If we put a cat here, does this puzzle have a solution?
+                var hypothesis = analysis.Source.CloneWithCats(analysis.PlacedCats, cell.Row, cell.Col);
+                if (hypothesis != null)
                 {
-                    // If we put a cat here, does this puzzle have a solution?
-                    var hypothesis = analysis.Source.CloneWithCats(analysis.PlacedCats, row, col);
-                    if (hypothesis != null)
+                    var solution = BruteForceSolver.SolvePuzzle(hypothesis);
+                    if (solution == null)
                     {
-                        var solution = BruteForceSolver.SolvePuzzle(hypothesis);
-                        if (solution == null)
+                        return new LogicalStep()
                         {
-                            return new LogicalStep()
-                            {
-                                Explanation = $"The cell [{row}, {col}] can't have a cat, because placing a cat here would lead to contradictions.",
-                                PlaceCat = null,
-                                RuledOutPositions = [new Position() { Row = row, Col = col }],
-                            };
-                        }
+                            Explanation =
+                                $"The cell [{cell.Row}, {cell.Col}] can't have a cat, because placing a cat here would lead to contradictions.",
+                            PlaceCat = null,
+                            RuledOutPositions = [new Position() { Row = cell.Row, Col = cell.Col }],
+                        };
                     }
                 }
             }
@@ -222,56 +232,53 @@ public class HumanStrategySolver
         // Check each color to see if it's in a single row or column
         for (int i = 0; i < analysis.Source.Size; i++)
         {
-            if (colorAnalysis.ColorPositions[i].Count > 0)
+            if (colorAnalysis.ColorsPerRow[i].Count == 1)
             {
-                var row = colorAnalysis.ColorPositions[i][0].Row;
-                var col = colorAnalysis.ColorPositions[i][0].Col;
-
-                // Is this color in a single row?
-                if (colorAnalysis.ColorPositions[i].All(cp => cp.Row == row))
+                var freeCell = colorAnalysis.RowPositions[i][0];
+                var color = analysis.Source.Board[freeCell.Row, freeCell.Col];
+                List<Position> ruledOutPositions = new();
+                foreach (var pos in colorAnalysis.ColorPositions[color])
                 {
-                    List<Position> ruledOutPositions = new();
-                    for (int c = 0; c < analysis.Source.Size; c++)
+                    if (pos.Row != i && !analysis.Cells[i, pos.Col])
                     {
-                        if (!analysis.Cells[row, c] && analysis.Source.Board[row, c] != i)
-                        {
-                            ruledOutPositions.Add(new Position() { Row = row, Col = c });
-                        }
-                    }
-
-                    if (ruledOutPositions.Count > 0)
-                    {
-                        return new LogicalStep()
-                        {
-                            Explanation =
-                                $"All remaining spots for color {analysis.Source.ColorNames[i]} are in row {row} - exclude other colors.",
-                            RuledOutPositions = ruledOutPositions,
-                        };
+                        ruledOutPositions.Add(pos);
                     }
                 }
-                
-                
-                // Is this color in a single column?
-                if (colorAnalysis.ColorPositions[i].All(cp => cp.Col == col))
-                {
-                    List<Position> ruledOutPositions = new();
-                    for (int r = 0; r < analysis.Source.Size; r++)
-                    {
-                        if (!analysis.Cells[r, col] && analysis.Source.Board[r, col] != i)
-                        {
-                            ruledOutPositions.Add(new Position() { Row = r, Col = col });
-                        }
-                    }
 
-                    if (ruledOutPositions.Count > 0)
+                if (ruledOutPositions.Count > 0)
+                {
+                    return new LogicalStep()
                     {
-                        return new LogicalStep()
-                        {
-                            Explanation =
-                                $"All remaining spots for color {analysis.Source.ColorNames[i]} are in column {col} - exclude other colors.",
-                            RuledOutPositions = ruledOutPositions,
-                        };
+                        Explanation =
+                            $"All remaining spots for color {analysis.Source.ColorNames[i]} are in row {i} - exclude other colors.",
+                        RuledOutPositions = ruledOutPositions,
+                    };
+                }
+            }
+
+
+            // Is this color in a single column?
+            if (colorAnalysis.ColorsPerCol[i].Count == 1)
+            {
+                var freeCell = colorAnalysis.ColumnPositions[i][0];
+                var color = analysis.Source.Board[freeCell.Row, freeCell.Col];
+                List<Position> ruledOutPositions = new();
+                foreach (var pos in colorAnalysis.ColorPositions[color])
+                {
+                    if (pos.Col != i && !analysis.Cells[pos.Row, i])
+                    {
+                        ruledOutPositions.Add(pos);
                     }
+                }
+
+                if (ruledOutPositions.Count > 0)
+                {
+                    return new LogicalStep()
+                    {
+                        Explanation =
+                            $"All remaining spots for color {analysis.Source.ColorNames[i]} are in column {i} - exclude other colors.",
+                        RuledOutPositions = ruledOutPositions,
+                    };
                 }
             }
         }

@@ -16,4 +16,9 @@ public class LogicalStep
     /// List of positions that are ruled out by this action
     /// </summary>
     public List<Position> RuledOutPositions { get; set; } = new();
+    
+    /// <summary>
+    /// Record of where we are at this step
+    /// </summary>
+    public Analysis Analysis { get; set; } = new();
 }

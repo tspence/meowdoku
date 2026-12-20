@@ -56,3 +56,4 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 /MeowDoku/.idea
+MeowDoku/MeowDoku.sln.DotSettings.user

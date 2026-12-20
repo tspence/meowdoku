@@ -43,6 +43,23 @@ public class Analysis
 
         return _colorAnalysis;
     }
+
+    public int AvailableSpaces
+    {
+        get
+        {
+            int total = 0;
+            foreach (var val in Cells)
+            {
+                if (!val)
+                {
+                    total++;
+                }
+            }
+
+            return total;
+        }
+    }
     
     /// <summary>
     /// Build a new analysis
@@ -104,6 +121,8 @@ public class Analysis
             }
         }
 
+        // Reset color analysis
+        _colorAnalysis = null;
         return true;
     }
 
@@ -248,5 +267,10 @@ public class Analysis
                 Cells[pos.Row, pos.Col] = true;
             }
         }
+    }
+
+    public void ResetColorAnalysis()
+    {
+        _colorAnalysis = null;
     }
 }

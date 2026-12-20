@@ -20,8 +20,12 @@ public class Explanation
             {
                 newAnalysis.Cells[pos.Row, pos.Col] = true;
             }
+
+            newAnalysis.ResetColorAnalysis();
         }
 
+        // Keep track of where we are after each action
+        step.Analysis = newAnalysis;
         return newAnalysis;
     }
 }
