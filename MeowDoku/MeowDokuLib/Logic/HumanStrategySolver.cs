@@ -146,7 +146,7 @@ public class HumanStrategySolver
     {
         // Pick the color with the fewest available spaces, and check its spaces
         var colorAnalysis = analysis.GetColorAnalysis();
-        var colorsSortedByRemainingPositions = colorAnalysis.ColorPositions.OrderByDescending(cp => cp.Count);
+        var colorsSortedByRemainingPositions = colorAnalysis.ColorPositions.OrderBy(cp => cp.Count);
         
         // Iterate through all available positions
         foreach (var colorPositions in colorsSortedByRemainingPositions)
