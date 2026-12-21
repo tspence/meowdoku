@@ -18,3 +18,73 @@
     }
 
 }
+
+    <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 40px;
+    }
+
+    .controls {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* 10x10 Grid Layout */
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(10, 35px);
+      grid-template-rows: repeat(10, 35px);
+      gap: 2px;
+      background-color: #ccc;
+      border: 2px solid #ccc;
+    }
+
+    .cell {
+      background-color: #ffffff;
+      cursor: pointer;
+    }
+
+    .cell:hover {
+      opacity: 0.85;
+    }
+  </style>
+
+<div class="controls">
+    <label for="colorPicker">Pick a color:</label>
+    <input type="color" id="colorPicker" value="#3b82f6">
+    <button id="clearBtn">Clear Grid</button>
+</div>
+
+<div id="grid"></div>
+
+<script>
+    const grid = document.getElementById('grid');
+    const colorPicker = document.getElementById('colorPicker');
+    const clearBtn = document.getElementById('clearBtn');
+
+    // Generate 100 cells (10x10)
+    for (let i = 0; i < 100; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('cell');
+
+      // Set color on click
+      cell.addEventListener('mouseOver', () => {
+        cell.style.backgroundColor = colorPicker.value;
+      });
+
+      grid.appendChild(cell);
+    }
+
+    // Reset all cells to white
+    clearBtn.addEventListener('click', () => {
+      document.querySelectorAll('.cell').forEach(cell => {
+        cell.style.backgroundColor = '#ffffff';
+      });
+    });
+  </script>
