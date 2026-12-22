@@ -64,7 +64,7 @@
 
 <div>
   <label for="gridColors">Raw Grid:</label>
-  <input type="text" id="gridColors" width="100" />
+  <input type="text" id="gridColors" width="100" @bind="gridColors" />
 </div>
 
 
@@ -102,7 +102,7 @@
     grid.style.setProperty('--cols', size);
     
     // Reset the underlying data
-    gridColors.textContent = 'A'.repeat(size * size);
+    gridColors.value = 'A'.repeat(size * size);
 
     // Generate the correct number of cells
     for (let i = 0; i < size * size; i++) {
@@ -115,14 +115,16 @@
         e.preventDefault(); // Prevents default browser drag behavior
         isDrawing = true;
         cell.style.backgroundColor = selectedColor;
-        gridColors.textContent = gridColors.textContent.slice(0, position) + String.fromCharCode(65 + selectedNumber) + gridColors.textContent.slice(position + 1);
+        gridColors.value = gridColors.value.slice(0, position) + String.fromCharCode(65 + selectedNumber) + gridColors.value.slice(position + 1);
+        gridColors.dispatchEvent(new Event('change', { bubbles: true }));
       });
 
       // Paint cell if mouse enters while button is held down
       cell.addEventListener('mouseenter', () => {
         if (isDrawing) {
           cell.style.backgroundColor = selectedColor;
-          gridColors.textContent = gridColors.textContent.slice(0, position) + String.fromCharCode(65 + selectedNumber) + gridColors.textContent.slice(position + 1);
+          gridColors.value = gridColors.value.slice(0, position) + String.fromCharCode(65 + selectedNumber) + gridColors.value.slice(position + 1);
+          gridColors.dispatchEvent(new Event('change', { bubbles: true }));
         }
       });
 
@@ -160,3 +162,14 @@
     selectedColor = colors[selectedNumber];
   }
 </script>
+
+<button class="btn btn-primary" @onclick="Solve">Solve</button>
+
+@code {
+  private string gridColors = string.Empty;
+
+  private void Solve()
+  {
+    Console.WriteLine($"You entered: {gridColors}");
+  }
+}
