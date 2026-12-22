@@ -1,90 +1,162 @@
 ﻿@page "/counter"
 @rendermode InteractiveServer
 
-<PageTitle>Counter</PageTitle>
+<PageTitle>Grid Builder</PageTitle>
 
-<h1>Counter</h1>
+<style>
+  body {
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 40px;
+  }
 
-<p role="status">Current count: @currentCount</p>
+  .controls {
+    margin-bottom: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
 
-<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+  #grid {
+    --cols: 10;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 35px);
+    grid-template-rows: repeat(var(--cols), 35px);
+    gap: 2px;
+    background-color: #ccc;
+    border: 2px solid #ccc;
+    /* Prevents browser text/element selection while dragging */
+    user-select: none;
+  }
 
-@code {
-    private int currentCount = 0;
+  .cell {
+    background-color: #ffffff;
+    cursor: pointer;
+  }
 
-    private void IncrementCount()
-    {
-        currentCount++;
-    }
-
-}
-
-    <style>
-    body {
-      font-family: sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-top: 40px;
-    }
-
-    .controls {
-      margin-bottom: 16px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-
-    /* 10x10 Grid Layout */
-    #grid {
-      display: grid;
-      grid-template-columns: repeat(10, 35px);
-      grid-template-rows: repeat(10, 35px);
-      gap: 2px;
-      background-color: #ccc;
-      border: 2px solid #ccc;
-    }
-
-    .cell {
-      background-color: #ffffff;
-      cursor: pointer;
-    }
-
-    .cell:hover {
-      opacity: 0.85;
-    }
-  </style>
+  .cell:hover {
+    opacity: 0.85;
+  }
+</style>
 
 <div class="controls">
-    <label for="colorPicker">Pick a color:</label>
-    <input type="color" id="colorPicker" value="#3b82f6">
-    <button id="clearBtn">Clear Grid</button>
+  <div>
+    <label for="sizePicker">Pick a board size:</label>
+    <select id="sizePicker" onchange="generateCells(); return false;">
+      <option value="8">8x8</option>
+      <option value="9">9x9</option>
+      <option value="10" selected>10x10</option>
+      <option value="11">11x11</option>
+      <option value="12">12x12</option>
+    </select>
+    <button id="newBtn" onclick="generateCells()">New Grid</button>
+  </div>
+</div>
+
+<div class="controls">
+  <label for="colorPalette">Color Palette:</label>
+  <div id="colorPalette"></div>
 </div>
 
 <div id="grid"></div>
 
-<script>
-    const grid = document.getElementById('grid');
-    const colorPicker = document.getElementById('colorPicker');
-    const clearBtn = document.getElementById('clearBtn');
+<div>
+  <label for="gridColors">Raw Grid:</label>
+  <input type="text" id="gridColors" width="100" />
+</div>
 
-    // Generate 100 cells (10x10)
-    for (let i = 0; i < 100; i++) {
+
+<script>
+  const colors = [
+    'cornflowerblue', 'darkgreen', 'darkblue', 'lightgreen',
+    'hotpink', 'mediumpurple', 'darkgray', 'yellow',
+    'orange', 'teal', 'violet', 'red'
+  ];
+
+  const darkColors = ['darkgreen', 'darkblue', 'teal', 'red'];
+
+  const grid = document.getElementById('grid');
+  const colorPicker = document.getElementById('colorPicker');
+  const colorPalette = document.getElementById('colorPalette');
+  const sizePicker = document.getElementById('sizePicker');
+  const gridColors = document.getElementById('gridColors');
+
+  // Color painting mode
+  let selectedColor = '#ffffff';
+  let selectedNumber = 0;
+  let isDrawing = false;
+
+  // Stop drawing if the mouse button is released anywhere on the page
+  window.addEventListener('mouseup', () => {
+    isDrawing = false;
+  });
+
+  // Generate the cells and palette
+  function generateCells() {
+    const size = sizePicker.value;
+
+    // Reset the grid and update dimensions
+    grid.replaceChildren();
+    grid.style.setProperty('--cols', size);
+    
+    // Reset the underlying data
+    gridColors.textContent = 'A'.repeat(size * size);
+
+    // Generate the correct number of cells
+    for (let i = 0; i < size * size; i++) {
+      const position = i;
       const cell = document.createElement('div');
       cell.classList.add('cell');
 
-      // Set color on click
-      cell.addEventListener('mouseOver', () => {
-        cell.style.backgroundColor = colorPicker.value;
+      // Start drawing when mouse is pressed down on a cell
+      cell.addEventListener('mousedown', (e) => {
+        e.preventDefault(); // Prevents default browser drag behavior
+        isDrawing = true;
+        cell.style.backgroundColor = selectedColor;
+        gridColors.textContent = gridColors.textContent.slice(0, position) + String.fromCharCode(65 + selectedNumber) + gridColors.textContent.slice(position + 1);
+      });
+
+      // Paint cell if mouse enters while button is held down
+      cell.addEventListener('mouseenter', () => {
+        if (isDrawing) {
+          cell.style.backgroundColor = selectedColor;
+          gridColors.textContent = gridColors.textContent.slice(0, position) + String.fromCharCode(65 + selectedNumber) + gridColors.textContent.slice(position + 1);
+        }
       });
 
       grid.appendChild(cell);
     }
 
-    // Reset all cells to white
-    clearBtn.addEventListener('click', () => {
-      document.querySelectorAll('.cell').forEach(cell => {
-        cell.style.backgroundColor = '#ffffff';
+    // Now generate the palette for this size
+    colorPalette.replaceChildren();
+    for (var i = 0; i < size; i++) {
+      const thisColor = colors[i];
+      const thisPaletteIndex = i;
+
+      const btn = document.createElement('button');
+      btn.className = 'color-btn' + (i === 0 ? ' active' : '');
+      btn.textContent = i;
+      btn.style.backgroundColor = thisColor;
+
+      // Ensure button labels remain readable on darker backgrounds
+      if (darkColors.includes(thisColor)) {
+        btn.style.color = 'white';
+      }
+
+      btn.addEventListener('click', () => {
+        selectedNumber = thisPaletteIndex;
+        selectedColor = thisColor;
+        document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
       });
-    });
-  </script>
+
+      colorPalette.appendChild(btn);
+    }
+    
+    // For sanity sake always select index zero for a new board
+    selectedNumber = 0;
+    selectedColor = colors[selectedNumber];
+  }
+</script>
