@@ -168,11 +168,16 @@
 <button class="btn btn-primary" @onclick="Solve">Solve</button>
 
 <div>@Solution</div>
+@if (HasNoSolution)
+{
+  <div>Has No Solution</div>
+}
 
 @code {
   private string gridColors = string.Empty;
   
   public Solution? Solution { get; set; }
+  public bool HasNoSolution { get; set; }
 
   public Explanation? Explanation { get; set; }
 
@@ -180,5 +185,9 @@
   {
     var puzzle = Puzzle.FromSingleString(gridColors);
     Solution = BruteForceSolver.SolvePuzzle(puzzle);
+    if (Solution == null)
+    {
+      HasNoSolution = true;
+    }
   }
 }
