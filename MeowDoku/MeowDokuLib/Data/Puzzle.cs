@@ -127,5 +127,22 @@ public class Puzzle
             ColorNames = colorNames.ToArray(),
         };
     }
+
+    public static Puzzle FromSingleString(string gridColors)
+    {
+        for (int i = 8; i < 13; i++)
+        {
+            if (gridColors.Length == i * i)
+            {
+                string[] chunks = gridColors
+                    .Chunk(i)
+                    .Select(chunk => new string(chunk))
+                    .ToArray();
+                return FromStrings(chunks);
+            }
+        }
+
+        throw new Exception($"Invalid puzzle size: {gridColors.Length} is not an 8x8 or 12x12 puzzle.");
+    }
 }
 

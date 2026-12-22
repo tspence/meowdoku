@@ -1,4 +1,6 @@
 ﻿@page "/counter"
+@using MeowDoku.Data
+@using MeowDoku.Logic
 @rendermode InteractiveServer
 
 <PageTitle>Grid Builder</PageTitle>
@@ -165,11 +167,18 @@
 
 <button class="btn btn-primary" @onclick="Solve">Solve</button>
 
+<div>@Solution</div>
+
 @code {
   private string gridColors = string.Empty;
+  
+  public Solution? Solution { get; set; }
+
+  public Explanation? Explanation { get; set; }
 
   private void Solve()
   {
-    Console.WriteLine($"You entered: {gridColors}");
+    var puzzle = Puzzle.FromSingleString(gridColors);
+    Solution = BruteForceSolver.SolvePuzzle(puzzle);
   }
 }

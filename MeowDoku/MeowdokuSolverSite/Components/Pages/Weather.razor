@@ -1,29 +1,23 @@
 ﻿@page "/weather"
-@using MeowDoku.Data
-@using MeowDoku.Logic
-@using MeowDoku.Render
-@using MeowdokuSolverSite.Models
-@attribute [StreamRendering]
+@rendermode InteractiveServer
 
-<PageTitle>Weather</PageTitle>
+<div class="mb-3">
+    <input type="text" class="form-control" @bind="inputText" placeholder="Enter text..." />
+</div>
 
-<h1>Weather</h1>
+<button class="btn btn-primary" @onclick="HandleButtonClick">Submit</button>
 
-<p>This component demonstrates hidden fields that talk to the server.</p>
-
-<EditForm Model="@Model" OnValidSubmit="HandleSubmit" FormName="EntryForm">
-    <DataAnnotationsValidator />
-    <InputTextArea @bind-Value="Model.GridColors" />
-    <button type="submit">Save</button>
-</EditForm>
-
-@code
+@if (!string.IsNullOrEmpty(submittedMessage))
 {
-    [SupplyParameterFromForm]
-    private WebSolverModel Model { get; set; } = new();
-    
-    private void HandleSubmit()
+    <p class="mt-3">@submittedMessage</p>
+}
+
+@code {
+    private string inputText = string.Empty;
+    private string submittedMessage = string.Empty;
+
+    private void HandleButtonClick()
     {
-        Console.WriteLine($"Grid: {Model.GridColors}");
+        submittedMessage = $"You entered: {inputText}";
     }
 }
